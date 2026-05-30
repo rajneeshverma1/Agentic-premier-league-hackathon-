@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { 
   Activity, 
   Award, 
+  Camera,
   CheckCircle, 
   ChevronRight, 
   ChevronLeft,
@@ -50,6 +51,7 @@ export default function Home() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [isImage, setIsImage] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isWebcamActive, setIsWebcamActive] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -168,6 +170,15 @@ export default function Home() {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
   }, [isPlaying, poseLandmarker]);
+
+  useEffect(() => {
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, []);
 
   // High-fidelity custom canvas renderer
   const drawNeonSkeleton = (ctx: CanvasRenderingContext2D, landmarks: any[], w: number, h: number) => {
@@ -493,6 +504,9 @@ export default function Home() {
   const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (isWebcamActive) {
+        handleStopWebcam();
+      }
       const isImg = file.type.startsWith("image/");
       setIsImage(isImg);
       setVideoFile(file);
@@ -504,6 +518,55 @@ export default function Home() {
       setAgentOutput(null);
       addLog(`📹 Media Ingested successfully: ${file.name}`, "System", "success");
     }
+  };
+
+  const handleStartWebcam = async () => {
+    addLog("📹 Requesting Webcam access for real-time stance tracking...", "System", "processing");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: "user"
+        },
+        audio: false
+      });
+      
+      setIsImage(false);
+      setIsWebcamActive(true);
+      setVideoUrl("webcam");
+      landmarksRef.current = null;
+      setCalculatedBiometrics(null);
+      setEngineAnalysis(null);
+      setAgentOutput(null);
+      addLog("✅ Webcam stream started. Stand in front of the camera for real-time biomechanical analysis!", "System", "success");
+      
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().then(() => {
+            setIsPlaying(true);
+          }).catch(err => {
+            console.error("Failed to play webcam stream:", err);
+          });
+        }
+      }, 250);
+    } catch (err: any) {
+      console.error("Webcam access failed:", err);
+      addLog(`❌ Webcam access failed: ${err.message}`, "System", "error");
+    }
+  };
+
+  const handleStopWebcam = () => {
+    addLog("📹 Stopping Live Webcam Tracking stream...", "System", "info");
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    setIsWebcamActive(false);
+    setIsPlaying(false);
+    setVideoUrl(null);
   };
 
   const handleImageLoad = async () => {
@@ -754,25 +817,43 @@ export default function Home() {
           {/* Card 2: Video/Image Upload Overlay Player */}
           <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] overflow-hidden flex flex-col relative group">
             {!videoUrl ? (
-              <div 
-                onClick={triggerUploadDropzone}
-                className="flex flex-col items-center justify-center p-8 text-center cursor-pointer w-full h-[320px] border-2 border-dashed border-[#acb0ce] hover:border-[#4a4bd7] transition-all hover:bg-[#f3f2ff]/40 rounded-2xl group"
-              >
-                <div className="w-16 h-16 rounded-2xl bg-[#ecedff] border border-[#acb0ce] flex items-center justify-center text-[#4a4bd7] group-hover:scale-105 transition-all mb-4">
-                  <Video className="w-8 h-8" />
+              <div className="w-full min-h-[320px] flex flex-col md:flex-row gap-4 p-5">
+                {/* Option 1: File Upload */}
+                <div 
+                  onClick={triggerUploadDropzone}
+                  className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border-2 border-dashed border-[#acb0ce] hover:border-[#4a4bd7] transition-all hover:bg-[#f3f2ff]/40 rounded-2xl group"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-[#ecedff] border border-[#acb0ce] flex items-center justify-center text-[#4a4bd7] group-hover:scale-105 transition-all mb-4">
+                    <Video className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[#2c3149] mb-1">Upload Match Footage</h3>
+                  <p className="text-xs text-[#595e78] max-w-xs mb-4">Browse or drag MP4 video / images</p>
+                  <button type="button" className="px-4 py-2 rounded-lg bg-[#ecedff] hover:bg-[#e4e7ff] text-xs font-bold text-[#4a4bd7] border border-[#acb0ce] transition-all">
+                    Select File
+                  </button>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef}
+                    onChange={handleVideoUpload}
+                    accept="video/*,image/*"
+                    className="hidden"
+                  />
                 </div>
-                <h3 className="text-sm font-semibold text-[#2c3149] mb-1">Upload Match Footage</h3>
-                <p className="text-xs text-[#595e78] max-w-xs mb-4">Drag and drop or browse MP4 videos or JPG/PNG images of your cricket match</p>
-                <button type="button" className="px-4 py-2 rounded-lg bg-[#ecedff] hover:bg-[#e4e7ff] text-xs font-semibold text-[#4a4bd7] border border-[#acb0ce] transition-all">
-                  Select File
-                </button>
-                <input 
-                  type="file" 
-                  ref={fileInputRef}
-                  onChange={handleVideoUpload}
-                  accept="video/*,image/*"
-                  className="hidden"
-                />
+
+                {/* Option 2: Live Webcam Tracking */}
+                <div 
+                  onClick={handleStartWebcam}
+                  className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border-2 border-dashed border-[#acb0ce] hover:border-[#742fe5] transition-all hover:bg-[#fbf8ff] rounded-2xl group"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-[#f5f3ff] border border-[#acb0ce] flex items-center justify-center text-[#742fe5] group-hover:scale-105 transition-all mb-4">
+                    <Camera className="w-7 h-7 animate-pulse" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[#2c3149] mb-1">Live Webcam Tracking</h3>
+                  <p className="text-xs text-[#595e78] max-w-xs mb-4">Real-time MediaPipe skeletal overlay</p>
+                  <button type="button" className="px-4 py-2 rounded-lg bg-[#f5f3ff] hover:bg-[#ede9fe] text-xs font-bold text-[#742fe5] border border-[#acb0ce] transition-all">
+                    Start Camera
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="w-full relative flex flex-col items-center bg-[#ecedff]/30">
@@ -790,8 +871,8 @@ export default function Home() {
                   ) : (
                     <video
                       ref={videoRef}
-                      src={videoUrl}
-                      loop
+                      src={isWebcamActive ? undefined : videoUrl}
+                      loop={!isWebcamActive}
                       playsInline
                       className="max-h-[380px] w-auto object-contain block"
                       onPlay={() => setIsPlaying(true)}
@@ -824,14 +905,25 @@ export default function Home() {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={triggerUploadDropzone}
-                      className="px-3 py-2 rounded-lg bg-white border border-[#acb0ce] hover:bg-[#fbf8ff] text-xs font-semibold text-[#5c5e6e] hover:text-[#2c3149] flex items-center gap-1.5 transition-colors"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      Swap Clip
-                    </button>
+                    {isWebcamActive ? (
+                      <button
+                        type="button"
+                        onClick={handleStopWebcam}
+                        className="px-3 py-2 rounded-lg bg-[#fee2e2] border border-[#f87171] hover:bg-[#fecaca] text-xs font-semibold text-[#991b1b] flex items-center gap-1.5 transition-colors"
+                      >
+                        <Pause className="w-3.5 h-3.5" />
+                        Stop Camera
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={triggerUploadDropzone}
+                        className="px-3 py-2 rounded-lg bg-white border border-[#acb0ce] hover:bg-[#fbf8ff] text-xs font-semibold text-[#5c5e6e] hover:text-[#2c3149] flex items-center gap-1.5 transition-colors"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Swap Clip
+                      </button>
+                    )}
                     <input 
                       type="file" 
                       ref={fileInputRef}
