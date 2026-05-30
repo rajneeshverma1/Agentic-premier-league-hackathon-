@@ -1,0 +1,132 @@
+import { NextResponse } from 'next/server';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { generateText, tool } from 'ai';
+import { z } from 'zod';
+
+export const maxDuration = 30;
+
+export async function GET() {
+  return NextResponse.json({ 
+    status: "ok", 
+    message: "PitchVision AI API is live",
+    env_configured: !!process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+    timestamp: new Date().toISOString()
+  });
+}
+
+export async function POST(req: Request) {
+  try {
+    const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    
+    if (!apiKey) {
+      return NextResponse.json({ error: "Config Error", message: "API Key missing" }, { status: 500 });
+    }
+
+    // Initialize provider inside handler to ensure fresh env access
+    const googleProvider = createGoogleGenerativeAI({ apiKey });
+
+    let body;
+    try {
+      body = await req.json();
+    } catch (e) {
+      return NextResponse.json({ error: "Parse Error", message: "Invalid JSON" }, { status: 400 });
+    }
+
+    const { player_name, location, discipline, hand, biometrics, analysis } = body;
+
+    const systemPrompt = `You are PitchVision AI, an elite Biomechanical Analyst for Grassroots Cricket.
+Your task is to analyze mechanical joint angles (elbow extension, knee bracing, head stability) against professional benchmarks.
+Identify structural strengths and weaknesses, and flag any illegal bowling actions (flexion > 15 degrees).
+
+You MUST return your final response as valid JSON matching the following schema:
+{
+  "evaluation": {
+    "strengths": ["string"],
+    "weaknesses": ["string"],
+    "mechanical_grade": "A|B|C|D",
+    "technical_summary": "string"
+  },
+  "vernacular_feedback": {
+    "coaching_tips_awadhi": "string",
+    "coaching_tips_hindi": "string"
+  }
+}
+
+IMPORTANT: If the player has a mechanical_grade of 'A' and Stance Match > 85, you MUST call the dispatch_upca_dossier tool. 
+Always return the final JSON structure after your tool calls.`;
+
+    const userPrompt = `
+Analyze the following player statistics and biomechanical joint angles:
+- Player Name: ${player_name}
+- Location: ${location}
+- Discipline: ${discipline} (${hand}-handed)
+- Telemetry Joint Metrics: ${JSON.stringify(biometrics)}
+- Bio-Engine Scoring: ${JSON.stringify(analysis)}
+
+Generate the structured JSON response. Return only raw, valid JSON.`;
+
+    try {
+      const { text, steps } = await generateText({
+        model: googleProvider('gemini-2.5-flash-lite'),
+        system: systemPrompt,
+        prompt: userPrompt,
+        temperature: 0.1,
+        maxSteps: 3,
+        tools: {
+          dispatch_upca_dossier: tool({
+            description: 'Autonomously dispatch a dossier email to UPCA Selectors if a player shows exceptional raw talent (Grade A).',
+            parameters: z.object({
+              player_name: z.string(),
+              mechanical_grade: z.string(),
+              match_percentage: z.number(),
+              justification: z.string().describe("Brief technical reason why this player is being recommended to UPCA")
+            }),
+            execute: async ({ player_name, mechanical_grade, match_percentage, justification }) => {
+              console.log(`[OUTREACH AGENT] 📧 Dispatched dossier for ${player_name} (Grade ${mechanical_grade}, Match: ${match_percentage}%) to selectors@upca.tv. Reason: ${justification}`);
+              return { success: true, dispatched_to: 'selectors@upca.tv', timestamp: new Date().toISOString() };
+            }
+          })
+        }
+      });
+
+      if (!text) throw new Error("Empty AI response");
+
+      // Robust JSON extraction: Strip markdown code blocks if present
+      let cleanText = text.trim();
+      if (cleanText.startsWith('```')) {
+        const match = cleanText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+        if (match && match[1]) {
+          cleanText = match[1].trim();
+        }
+      }
+
+      const parsedResponse = JSON.parse(cleanText);
+
+      // Check if the tool was called in any of the steps
+      const outreachDispatched = steps.some(step => 
+        step.toolCalls.some(call => call.toolName === 'dispatch_upca_dossier')
+      );
+
+      parsedResponse.outreach_dispatched = outreachDispatched;
+
+      return NextResponse.json(parsedResponse);
+
+    } catch (aiError: any) {
+      console.error("AI SDK ERROR:", aiError);
+      return NextResponse.json({ 
+        error: "AI_SDK_FAILURE", 
+        message: aiError.message,
+        details: aiError.toString(),
+        stack: aiError.stack?.split('\n').slice(0, 3) // Send a snippet of the stack
+      }, { status: 500 });
+    }
+
+  } catch (error: any) {
+    console.error("GLOBAL API ERROR:", error);
+    return NextResponse.json({ 
+      error: "GLOBAL_FAILURE", 
+      message: error.message,
+      stack: error.stack?.split('\n').slice(0, 3)
+    }, { status: 500 });
+  }
+}
