@@ -546,21 +546,7 @@ export default function Home() {
     fileInputRef.current?.click();
   };
 
-  const handleShareWhatsApp = () => {
-    if (!agentOutput) return;
-    const text = `🏏 *GullyScout AI Report* 🏏
-👤 *Player Name:* ${playerName}
-📍 *Location:* ${location}
-⚡ *Mechanical Grade:* ${agentOutput.evaluation?.mechanical_grade || 'A'}
-📈 *Accuracy:* ${engineAnalysis?.match_percentage ?? 80}%
 
-🗣️ *Coaching Tip (Awadhi/Hindi):*
-"${agentOutput.vernacular_feedback?.coaching_tips_awadhi}"
-
-_Analyzed via PitchVision AI Core._`;
-    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
-  };
 
   return (
     <div className="min-h-screen bg-[#fbf8ff] text-[#2c3149] font-sans antialiased flex selection:bg-[#4a4bd7]/20 selection:text-[#4a4bd7]">
@@ -1167,11 +1153,16 @@ _Analyzed via PitchVision AI Core._`;
                 </button>
                 <button
                   type="button"
-                  onClick={handleShareWhatsApp}
+                  onClick={() => {
+                    sessionStorage.setItem('pitchVisionReportData', JSON.stringify({
+                      playerName, location, discipline, hand, calculatedBiometrics, engineAnalysis, agentOutput, numbersOnlyOutput, capturedFrameUrl, analysisTimestamp, isImage
+                    }));
+                    window.open('/report', '_blank');
+                  }}
                   className="flex-1 py-3 rounded-lg text-xs font-bold bg-[#4a4bd7] hover:bg-[#3d3dcb] text-white flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  Share Report
+                  View & Email PDF
                 </button>
               </div>
 

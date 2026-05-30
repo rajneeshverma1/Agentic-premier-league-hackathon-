@@ -4,6 +4,60 @@ import React, { useEffect, useState } from "react";
 
 export default function ScoutingReportPage() {
   const [data, setData] = useState<any>(null);
+  const [email, setEmail] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [sendStatus, setSendStatus] = useState<{ success?: boolean; message?: string; previewUrl?: string } | null>(null);
+
+  const handleSendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+
+    setIsSending(true);
+    setSendStatus(null);
+
+    try {
+      const response = await fetch("/api/send-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          playerName: data.playerName,
+          location: data.location,
+          discipline: data.discipline,
+          hand: data.hand,
+          calculatedBiometrics: data.calculatedBiometrics,
+          engineAnalysis: data.engineAnalysis,
+          agentOutput: data.agentOutput,
+          numbersOnlyOutput: data.numbersOnlyOutput,
+          capturedFrameUrl: data.capturedFrameUrl,
+          analysisTimestamp: data.analysisTimestamp
+        })
+      });
+
+      const resData = await response.json();
+
+      if (response.ok && resData.success) {
+        setSendStatus({
+          success: true,
+          message: "Report sent successfully!",
+          previewUrl: resData.previewUrl
+        });
+      } else {
+        setSendStatus({
+          success: false,
+          message: resData.message || "Failed to send report. Please check SMTP config."
+        });
+      }
+    } catch (err: any) {
+      console.error(err);
+      setSendStatus({
+        success: false,
+        message: "An unexpected error occurred while sending the email."
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   useEffect(() => {
     // Read the report data from session storage (passed from main dashboard)
@@ -71,7 +125,7 @@ export default function ScoutingReportPage() {
   const finalGrade = agentOutput?.evaluation?.mechanical_grade || numbersOnlyOutput?.evaluation?.mechanical_grade || "C";
 
   return (
-    <div className="report-wrapper bg-[#ecedff] min-h-screen py-8 print:py-0 print:bg-white flex justify-center">
+    <div className="report-wrapper bg-[#ecedff] min-h-screen py-8 print:py-0 print:bg-white flex flex-col items-center gap-6">
       {/* Global Print Styles */}
       <style dangerouslySetInnerHTML={{ __html: `
         @page {
@@ -97,16 +151,72 @@ export default function ScoutingReportPage() {
         }
       `}} />
 
+      {/* Top Control Panel (Hidden on print) */}
+      <div className="w-[210mm] bg-white rounded-2xl shadow-xl p-6 flex flex-col md:flex-row gap-4 justify-between items-center print:hidden border border-[#ecedff] max-w-full">
+        <div>
+          <h2 className="text-lg font-black text-[#2c3149] flex items-center gap-2">
+            🏏 PitchVision Dossier Controls
+          </h2>
+          <p className="text-xs text-[#595e78]">
+            Print or securely dispatch this biomechanical evaluation report directly to coaches or scouts.
+          </p>
+        </div>
+        
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          {/* Print Button */}
+          <button 
+            onClick={() => window.print()}
+            className="flex items-center gap-2 bg-[#f3f2ff] text-[#4a4bd7] border border-[#ecedff] hover:bg-[#e8e7ff] px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+          >
+            🖨️ Print Dossier
+          </button>
+
+          {/* Email Dispatch Form */}
+          <form onSubmit={handleSendEmail} className="flex items-center gap-2 flex-1 md:flex-initial min-w-[280px]">
+            <input 
+              type="email" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter coach or scout's email..."
+              required
+              className="bg-[#fbf8ff] border border-[#ecedff] text-xs px-3 py-2.5 rounded-xl flex-1 outline-none focus:border-[#4a4bd7] focus:ring-1 focus:ring-[#4a4bd7] text-[#2c3149] transition-all"
+            />
+            <button 
+              type="submit" 
+              disabled={isSending}
+              className="bg-[#4a4bd7] text-white hover:bg-[#3d3dcb] disabled:bg-[#8e90e6] px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer shrink-0"
+            >
+              {isSending ? "Sending..." : "📧 Send"}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Success/Error Toast notification */}
+      {sendStatus && (
+        <div className={`w-[210mm] rounded-xl px-5 py-4 border print:hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-2 shadow-md animate-fade-in max-w-full ${
+          sendStatus.success 
+            ? "bg-[#d1fae5] border-[#34d399] text-[#065f46]" 
+            : "bg-[#fee2e2] border-[#f87171] text-[#991b1b]"
+        }`}>
+          <div className="text-xs font-semibold">
+            {sendStatus.success ? "✅ " : "❌ "} {sendStatus.message}
+          </div>
+          {sendStatus.previewUrl && (
+            <a 
+              href={sendStatus.previewUrl} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-[#065f46] text-white hover:bg-[#044e39] text-[10px] font-bold px-3 py-1.5 rounded-lg shadow transition-all uppercase tracking-wider shrink-0 cursor-pointer"
+            >
+              🔍 Click to Preview Email
+            </a>
+          )}
+        </div>
+      )}
+
       {/* A4 Container */}
       <div className="a4-page w-[210mm] min-h-[297mm] bg-white shadow-2xl p-[15mm] flex flex-col font-sans text-[#2c3149] relative">
-        
-        {/* Print Button (Hidden on print) */}
-        <button 
-          onClick={() => window.print()}
-          className="absolute top-4 right-4 bg-[#4a4bd7] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md hover:bg-[#3d3dcb] print:hidden"
-        >
-          🖨️ Print Report
-        </button>
 
         {/* 1. Header Section */}
         <header className="border-b-[3px] border-[#4a4bd7] pb-3 mb-4 flex justify-between items-end">
