@@ -20,6 +20,7 @@ export async function generateScoutingReportPdf(data: ScoutingReportData): Promi
   // Load Helvetica built-in fonts (no node_modules file reading at runtime)
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontOblique = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
   const fontCourier = await pdfDoc.embedFont(StandardFonts.Courier);
   const fontCourierBold = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
@@ -27,8 +28,8 @@ export async function generateScoutingReportPdf(data: ScoutingReportData): Promi
   const matchPercent = data.engineAnalysis?.match_percentage ?? 80;
 
   // Colors
-  const primaryColor = rgb(74/255, 75/255, 215/255); // #4a4bd7
-  const textColor = rgb(31/255, 41/255, 55/255); // #1f2937
+  const primaryColor = rgb(74/255, 75/255, 215/255); // #4a4bd7 (Brand Violet)
+  const textColor = rgb(44/255, 49/255, 73/255); // #2c3149 (Dark text)
   const grayColor = rgb(89/255, 94/255, 120/255); // #595e78
   const lightBgColor = rgb(243/255, 242/255, 255/255); // #f3f2ff
   const borderColor = rgb(226/255, 232/255, 240/255); // #e2e8f0
@@ -42,142 +43,85 @@ export async function generateScoutingReportPdf(data: ScoutingReportData): Promi
       default: return { bg: rgb(254/255, 226/255, 226/255), text: rgb(153/255, 27/255, 27/255) };
     }
   };
-  const gradeColor = getGradeColors(finalGrade);
+  const finalGradeColor = getGradeColors(finalGrade);
 
-  // 1. Header Bar at the top (Y origin is at bottom, so y = 841.89 - 90)
-  page.drawRectangle({
-    x: 0,
-    y: 841.89 - 90,
-    width: 595.28,
-    height: 90,
+  // 1. Header Section (y: 841.89 - 30 down to 841.89 - 75)
+  page.drawText('SCOUTING REPORT', {
+    x: 40,
+    y: 841.89 - 50,
+    size: 24,
+    font: fontBold,
+    color: textColor
+  });
+
+  page.drawText('PITCHVISION AI • BIOMECHANICS', {
+    x: 40,
+    y: 841.89 - 64,
+    size: 9,
+    font: fontBold,
     color: primaryColor
   });
 
-  page.drawText('PITCHVISION AI SCOUTING DOSSIER', {
-    x: 40,
-    y: 841.89 - 42,
-    size: 20,
-    font: fontBold,
-    color: rgb(1, 1, 1)
+  // Header metadata (Right side)
+  const metaY = 841.89 - 42;
+  page.drawText(`ID: PV-LKO-${Math.floor(1000 + Math.random() * 9000)}`, { x: 440, y: metaY, size: 7.5, font: fontCourier, color: grayColor });
+  page.drawText(`Date: ${cleanText(data.analysisTimestamp || new Date().toLocaleDateString())}`, { x: 440, y: metaY - 10, size: 7.5, font: fontCourier, color: grayColor });
+  page.drawText(`Mode: ${data.capturedFrameUrl ? 'Video Frame' : 'Static Image'}`, { x: 440, y: metaY - 20, size: 7.5, font: fontCourier, color: grayColor });
+
+  page.drawLine({
+    start: { x: 40, y: 841.89 - 72 },
+    end: { x: 555.28, y: 841.89 - 72 },
+    thickness: 2,
+    color: primaryColor
   });
 
-  page.drawText('BIOMECHANICAL EVALUATION & RADAR DOSSIER', {
-    x: 40,
-    y: 841.89 - 62,
-    size: 8,
-    font: fontRegular,
-    color: rgb(1, 1, 1)
-  });
-
-  // 2. Player Info Card Block
-  const cardY = 841.89 - 185;
+  // 2. Player Info Block (y: 841.89 - 85 to 841.89 - 135)
+  const profileY = 841.89 - 135;
   page.drawRectangle({
     x: 40,
-    y: cardY,
+    y: profileY,
     width: 515.28,
-    height: 80,
+    height: 50,
     color: lightBgColor
   });
 
-  // Draw border line
   page.drawRectangle({
     x: 40,
-    y: cardY,
+    y: profileY,
     width: 515.28,
-    height: 80,
-    borderColor: rgb(236/255, 239/255, 255/255),
+    height: 50,
+    borderColor: borderColor,
     borderWidth: 1
   });
 
-  page.drawText('PLAYER PROFILE ASSESSMENT', {
-    x: 55,
-    y: cardY + 62,
-    size: 8,
-    font: fontBold,
-    color: primaryColor
-  });
+  page.drawText('PLAYER PROFILE', { x: 55, y: profileY + 36, size: 7.5, font: fontBold, color: rgb(116/255, 47/255, 229/255) });
+  page.drawText(cleanText(data.playerName), { x: 55, y: profileY + 14, size: 14, font: fontBold, color: textColor });
 
-  page.drawText(cleanText(data.playerName), {
-    x: 55,
-    y: cardY + 42,
-    size: 15,
-    font: fontBold,
-    color: textColor
-  });
+  // Grid details on the right inside profile block
+  page.drawText('Location:', { x: 260, y: profileY + 34, size: 8, font: fontBold, color: grayColor });
+  page.drawText(cleanText(data.location || 'Lucknow'), { x: 340, y: profileY + 34, size: 8, font: fontBold, color: textColor });
 
-  page.drawText(`${cleanText(data.discipline)} (${cleanText(data.hand || 'Right')}-handed)`, {
-    x: 55,
-    y: cardY + 22,
-    size: 9,
-    font: fontRegular,
-    color: textColor
-  });
+  page.drawText('Discipline:', { x: 260, y: profileY + 21, size: 8, font: fontBold, color: grayColor });
+  page.drawText(`${cleanText(data.discipline)} (${cleanText(data.hand || 'Right')}-hand)`, { x: 340, y: profileY + 21, size: 8, font: fontBold, color: textColor });
 
-  // Card details columns
-  page.drawText('Location:', { x: 260, y: cardY + 58, size: 9, font: fontBold, color: grayColor });
-  page.drawText(cleanText(data.location || 'Lucknow'), { x: 315, y: cardY + 58, size: 9, font: fontRegular, color: textColor });
+  page.drawText('Bio Accuracy:', { x: 260, y: profileY + 8, size: 8, font: fontBold, color: grayColor });
+  page.drawText(`${matchPercent}%`, { x: 340, y: profileY + 8, size: 8, font: fontBold, color: primaryColor });
 
-  page.drawText('Accuracy:', { x: 260, y: cardY + 40, size: 9, font: fontBold, color: grayColor });
-  page.drawText(`${matchPercent}%`, { x: 315, y: cardY + 40, size: 9, font: fontRegular, color: textColor });
-
-  page.drawText('Date:', { x: 260, y: cardY + 22, size: 9, font: fontBold, color: grayColor });
-  page.drawText(cleanText(data.analysisTimestamp || new Date().toLocaleDateString()), { x: 315, y: cardY + 22, size: 9, font: fontRegular, color: textColor });
-
-  // Grade badge block
-  page.drawRectangle({
-    x: 435,
-    y: cardY + 15,
-    width: 100,
-    height: 50,
-    color: gradeColor.bg
-  });
-
-  page.drawText('OVERALL GRADE', {
-    x: 435,
-    y: cardY + 48,
-    size: 7,
-    font: fontBold,
-    color: gradeColor.text,
-    maxWidth: 100,
-    lineHeight: 10
-  });
-
-  page.drawText(cleanText(finalGrade), {
-    x: 435 + 42,
-    y: cardY + 25,
-    size: 18,
-    font: fontBold,
-    color: gradeColor.text
-  });
-
-  // 3. Telemetry Table
-  const tableTitleY = cardY - 25;
-  page.drawText('BIOMECHANICAL TELEMETRY', {
-    x: 40,
-    y: tableTitleY,
-    size: 11,
-    font: fontBold,
-    color: textColor
-  });
-
+  // 3. Biomechanical Telemetry Table (y: 841.89 - 150 to 841.89 - 240)
+  const tableTitleY = profileY - 20;
+  page.drawText('BIOMECHANICAL TELEMETRY', { x: 40, y: tableTitleY, size: 9, font: fontBold, color: textColor });
+  
   page.drawLine({
-    start: { x: 40, y: tableTitleY - 6 },
-    end: { x: 555.28, y: tableTitleY - 6 },
-    thickness: 1.5,
-    color: primaryColor
-  });
-
-  const tableHeaderY = tableTitleY - 20;
-  page.drawText('PARAMETER', { x: 50, y: tableHeaderY, size: 8, font: fontBold, color: grayColor });
-  page.drawText('MEASURED VALUE', { x: 300, y: tableHeaderY, size: 8, font: fontBold, color: grayColor });
-  page.drawText('EXPECTED TARGET', { x: 440, y: tableHeaderY, size: 8, font: fontBold, color: grayColor });
-
-  page.drawLine({
-    start: { x: 40, y: tableHeaderY - 6 },
-    end: { x: 555.28, y: tableHeaderY - 6 },
+    start: { x: 40, y: tableTitleY - 5 },
+    end: { x: 555.28, y: tableTitleY - 5 },
     thickness: 1,
     color: borderColor
   });
+
+  const tableHeaderY = tableTitleY - 18;
+  page.drawText('PARAMETER', { x: 50, y: tableHeaderY, size: 7.5, font: fontBold, color: grayColor });
+  page.drawText('ACTUAL VALUE', { x: 280, y: tableHeaderY, size: 7.5, font: fontBold, color: grayColor });
+  page.drawText('STANDARD EXPECTED', { x: 430, y: tableHeaderY, size: 7.5, font: fontBold, color: grayColor });
 
   const metrics = data.discipline === "Fast Bowling" ? [
     { label: "Bowling Arm Elbow Flexion", val: data.calculatedBiometrics?.bowling_arm_elbow_angle, limit: "< 15 (ICC Limit)" },
@@ -189,66 +133,225 @@ export async function generateScoutingReportPdf(data: ScoutingReportData): Promi
     { label: "Head/Shoulder Alignment", val: data.calculatedBiometrics?.head_alignment, limit: "< 0.15 deviation" }
   ];
 
-  let currentY = tableHeaderY - 30;
+  let currentY = tableHeaderY - 20;
   metrics.forEach((m, idx) => {
-    // Row striping
     page.drawRectangle({
       x: 40,
       y: currentY,
       width: 515.28,
-      height: 22,
+      height: 16,
       color: idx % 2 === 0 ? rgb(250/255, 250/255, 250/255) : rgb(1, 1, 1)
     });
 
-    page.drawText(cleanText(m.label), {
-      x: 50,
-      y: currentY + 7,
-      size: 8.5,
-      font: fontBold,
-      color: textColor
-    });
+    page.drawText(cleanText(m.label), { x: 50, y: currentY + 4, size: 8, font: fontBold, color: grayColor });
+    page.drawText(m.val !== undefined ? `${m.val}°` : 'N/A', { x: 280, y: currentY + 4, size: 8.5, font: fontCourierBold, color: primaryColor });
+    page.drawText(cleanText(m.limit), { x: 430, y: currentY + 4, size: 8, font: fontCourier, color: grayColor });
 
-    page.drawText(m.val !== undefined ? `${m.val}` : 'N/A', {
-      x: 300,
-      y: currentY + 7,
-      size: 9,
-      font: fontCourierBold,
-      color: primaryColor
-    });
-
-    page.drawText(cleanText(m.limit), {
-      x: 440,
-      y: currentY + 7,
-      size: 9,
-      font: fontCourier,
-      color: grayColor
-    });
-
-    currentY -= 22;
+    currentY -= 16;
   });
 
-  // 4. Stance Image & AI Insights
-  const insightsTitleY = currentY - 20;
-  page.drawText('INTELLIGENT INSIGHTS & RADAR CAPTURE', {
-    x: 40,
-    y: insightsTitleY,
-    size: 11,
+  // 4. AI Analysis Comparison Side by Side (y: currentY - 15 to currentY - 395)
+  const comparisonTitleY = currentY - 15;
+  page.drawText('AI ANALYSIS COMPARISON', { x: 40, y: comparisonTitleY, size: 9, font: fontBold, color: textColor });
+  
+  page.drawLine({
+    start: { x: 40, y: comparisonTitleY - 5 },
+    end: { x: 555.28, y: comparisonTitleY - 5 },
+    thickness: 1,
+    color: borderColor
+  });
+
+  // Two columns heights layout
+  const colY = comparisonTitleY - 370;
+  const colHeight = 355;
+  const colWidth = 245;
+
+  // --- COLUMN 1: RAW ANGLE ANALYSIS (LEFT) ---
+  const leftColX = 40;
+  page.drawRectangle({
+    x: leftColX,
+    y: colY,
+    width: colWidth,
+    height: colHeight,
+    color: rgb(251/255, 248/255, 255/255)
+  });
+
+  page.drawRectangle({
+    x: leftColX,
+    y: colY,
+    width: colWidth,
+    height: colHeight,
+    borderColor: borderColor,
+    borderWidth: 1
+  });
+
+  // Col 1 Title
+  page.drawText('RAW ANGLE ANALYSIS', { x: leftColX + 15, y: colY + colHeight - 20, size: 8.5, font: fontBold, color: grayColor });
+  
+  // Col 1 Grade Badge
+  const rawGrade = data.numbersOnlyOutput?.evaluation?.mechanical_grade || "C";
+  const rawGradeColor = getGradeColors(rawGrade);
+  page.drawRectangle({
+    x: leftColX + colWidth - 55,
+    y: colY + colHeight - 23,
+    width: 42,
+    height: 15,
+    color: rawGradeColor.bg
+  });
+  page.drawText(`GRADE ${rawGrade}`, {
+    x: leftColX + colWidth - 52,
+    y: colY + colHeight - 19,
+    size: 6.5,
     font: fontBold,
-    color: textColor
+    color: rawGradeColor.text
   });
 
   page.drawLine({
-    start: { x: 40, y: insightsTitleY - 6 },
-    end: { x: 555.28, y: insightsTitleY - 6 },
-    thickness: 1.5,
-    color: primaryColor
+    start: { x: leftColX + 15, y: colY + colHeight - 30 },
+    end: { x: leftColX + colWidth - 15, y: colY + colHeight - 30 },
+    thickness: 0.5,
+    color: borderColor
   });
 
-  const blockY = insightsTitleY - 176;
-  let commentsWidth = 515.28;
-  let commentsX = 40;
+  // Summary (Col 1)
+  page.drawText('Summary:', { x: leftColX + 15, y: colY + colHeight - 45, size: 7.5, font: fontBold, color: grayColor });
+  const rawSummary = data.numbersOnlyOutput?.evaluation?.technical_summary || "No raw summary available.";
+  page.drawText(cleanText(rawSummary), {
+    x: leftColX + 15,
+    y: colY + colHeight - 145, // Allocate space
+    size: 7.2,
+    font: fontRegular,
+    color: textColor,
+    maxWidth: colWidth - 30,
+    lineHeight: 9.5
+  });
 
-  // Render pose image inside the PDF on the left if present
+  // Key Weaknesses (Col 1)
+  const weaknessesTitleY = colY + colHeight - 160;
+  page.drawText('Key Weaknesses:', { x: leftColX + 15, y: weaknessesTitleY, size: 7.5, font: fontBold, color: rgb(220/255, 38/255, 38/255) });
+  
+  const rawWeaknesses: string[] = data.numbersOnlyOutput?.evaluation?.weaknesses || [];
+  let weaknessY = weaknessesTitleY - 11;
+  if (rawWeaknesses.length > 0) {
+    rawWeaknesses.slice(0, 3).forEach((w) => {
+      page.drawText(`- ${cleanText(w)}`, {
+        x: leftColX + 20,
+        y: weaknessY,
+        size: 7.0,
+        font: fontRegular,
+        color: rgb(185/255, 28/255, 28/255),
+        maxWidth: colWidth - 35,
+        lineHeight: 8.5
+      });
+      weaknessY -= 19;
+    });
+  } else {
+    page.drawText('- None noted.', { x: leftColX + 20, y: weaknessY, size: 7, font: fontRegular, color: grayColor });
+    weaknessY -= 12;
+  }
+
+  // Coaching Tip Box (Col 1)
+  const tipBoxY = colY + 15;
+  page.drawRectangle({
+    x: leftColX + 15,
+    y: tipBoxY,
+    width: colWidth - 30,
+    height: 70,
+    color: rgb(1, 1, 1),
+    borderColor: borderColor,
+    borderWidth: 0.5
+  });
+  page.drawText('Coaching Tip (Hindi):', { x: leftColX + 22, y: tipBoxY + 56, size: 7, font: fontBold, color: primaryColor });
+  
+  const rawTipHindi = data.numbersOnlyOutput?.vernacular_feedback?.coaching_tips_hindi || "No tip available.";
+  page.drawText(cleanText(rawTipHindi), {
+    x: leftColX + 22,
+    y: tipBoxY + 44,
+    size: 7,
+    font: fontOblique,
+    color: textColor,
+    maxWidth: colWidth - 44,
+    lineHeight: 9
+  });
+
+
+  // --- COLUMN 2: VISION ENHANCED (RIGHT) ---
+  const rightColX = 310;
+  // Border thickness 1.5 to emphasize
+  page.drawRectangle({
+    x: rightColX,
+    y: colY,
+    width: colWidth,
+    height: colHeight,
+    color: rgb(1, 1, 1)
+  });
+
+  page.drawRectangle({
+    x: rightColX,
+    y: colY,
+    width: colWidth,
+    height: colHeight,
+    borderColor: primaryColor,
+    borderWidth: 1.5
+  });
+
+  // Top Vision Enhanced Tag
+  page.drawRectangle({
+    x: rightColX + colWidth - 85,
+    y: colY + colHeight - 12,
+    width: 85,
+    height: 12,
+    color: primaryColor
+  });
+  page.drawText('VISION ENHANCED', {
+    x: rightColX + colWidth - 80,
+    y: colY + colHeight - 9,
+    size: 6,
+    font: fontBold,
+    color: rgb(1, 1, 1)
+  });
+
+  // Col 2 Title
+  page.drawText('WITH IMAGE/VIDEO', { x: rightColX + 15, y: colY + colHeight - 20, size: 8.5, font: fontBold, color: primaryColor });
+  
+  // Col 2 Grade Badge
+  const visionGrade = data.agentOutput?.evaluation?.mechanical_grade || "C";
+  const visionGradeColor = getGradeColors(visionGrade);
+  page.drawRectangle({
+    x: rightColX + colWidth - 135,
+    y: colY + colHeight - 23,
+    width: 42,
+    height: 15,
+    color: visionGradeColor.bg
+  });
+  page.drawText(`GRADE ${visionGrade}`, {
+    x: rightColX + colWidth - 132,
+    y: colY + colHeight - 19,
+    size: 6.5,
+    font: fontBold,
+    color: visionGradeColor.text
+  });
+
+  // Col 2 Divider
+  page.drawLine({
+    start: { x: rightColX + 15, y: colY + colHeight - 30 },
+    end: { x: rightColX + colWidth - 15, y: colY + colHeight - 30 },
+    thickness: 0.5,
+    color: borderColor
+  });
+
+  // Dynamic Image Frame in Column 2 (y: colY + colHeight - 125, height: 85)
+  const imgFrameY = colY + colHeight - 125;
+  page.drawRectangle({
+    x: rightColX + 15,
+    y: imgFrameY,
+    width: colWidth - 30,
+    height: 85,
+    color: rgb(251/255, 251/255, 255/255),
+    borderColor: borderColor,
+    borderWidth: 0.5
+  });
+
   if (data.capturedFrameUrl && data.capturedFrameUrl.startsWith('data:image')) {
     try {
       const base64Data = data.capturedFrameUrl.split(';base64,').pop();
@@ -261,94 +364,130 @@ export async function generateScoutingReportPdf(data: ScoutingReportData): Promi
           embeddedImage = await pdfDoc.embedJpg(imgBuffer);
         }
 
-        // Draw image visual frame card
-        page.drawRectangle({
-          x: 40,
-          y: blockY,
-          width: 160,
-          height: 160,
-          borderColor: borderColor,
-          borderWidth: 1,
-          color: rgb(251/255, 251/255, 251/255)
-        });
-
-        // Draw image scaled
+        // Draw pose image scaled centered inside the frame
         page.drawImage(embeddedImage, {
-          x: 45,
-          y: blockY + 5,
-          width: 150,
-          height: 150
+          x: rightColX + 15 + ((colWidth - 30) - 130) / 2, // Center align
+          y: imgFrameY + 5,
+          width: 130,
+          height: 75
         });
-
-        commentsX = 220;
-        commentsWidth = 335.28;
       }
     } catch (imgErr) {
-      console.error("Failed to embed base64 image in pdf-lib:", imgErr);
+      console.error("Failed to render image inside Col 2 PDF:", imgErr);
     }
+  } else {
+    page.drawText('Pose Skeleton Not Captured', {
+      x: rightColX + 45,
+      y: imgFrameY + 38,
+      size: 7.5,
+      font: fontOblique,
+      color: grayColor
+    });
   }
 
-  // Draw Comments Box card
-  page.drawRectangle({
-    x: commentsX,
-    y: blockY,
-    width: commentsWidth,
-    height: 160,
-    borderColor: rgb(221/255, 214/255, 254/255),
-    borderWidth: 1,
-    color: rgb(250/255, 245/255, 255/255)
-  });
-
-  page.drawText('VISION ENHANCED ASSESSMENT SUMMARY', {
-    x: commentsX + 15,
-    y: blockY + 140,
-    size: 7.5,
-    font: fontBold,
-    color: primaryColor
-  });
-
-  const technicalSummary = data.agentOutput?.evaluation?.technical_summary || data.numbersOnlyOutput?.evaluation?.technical_summary || "Visual stance coordinates captured successfully.";
+  // Visual Summary (Col 2) (y: imgFrameY - 80)
+  const visualSummaryTitleY = imgFrameY - 14;
+  page.drawText('Visual Summary:', { x: rightColX + 15, y: visualSummaryTitleY, size: 7.5, font: fontBold, color: grayColor });
   
-  page.drawText(cleanText(technicalSummary), {
-    x: commentsX + 15,
-    y: blockY + 125,
-    size: 8,
+  const visionSummary = data.agentOutput?.evaluation?.technical_summary || "No visual summary available.";
+  page.drawText(cleanText(visionSummary), {
+    x: rightColX + 15,
+    y: visualSummaryTitleY - 9, // Draw multi-line down
+    size: 7.2,
     font: fontRegular,
     color: textColor,
-    maxWidth: commentsWidth - 30,
+    maxWidth: colWidth - 30,
+    lineHeight: 9.5
+  });
+
+  // Contextual Tip Box (Col 2)
+  const rightTipBoxY = colY + 15;
+  page.drawRectangle({
+    x: rightColX + 15,
+    y: rightTipBoxY,
+    width: colWidth - 30,
+    height: 70,
+    color: rgb(243/255, 242/255, 255/255), // light purple highlight
+    borderColor: rgb(221/255, 214/255, 254/255),
+    borderWidth: 0.5
+  });
+  page.drawText('Contextual Tip (Awadhi):', { x: rightColX + 22, y: rightTipBoxY + 56, size: 7, font: fontBold, color: primaryColor });
+  
+  const visionTipAwadhi = data.agentOutput?.vernacular_feedback?.coaching_tips_awadhi || "No tip available.";
+  page.drawText(cleanText(visionTipAwadhi), {
+    x: rightColX + 22,
+    y: rightTipBoxY + 44,
+    size: 7,
+    font: fontOblique,
+    color: primaryColor,
+    maxWidth: colWidth - 44,
+    lineHeight: 9
+  });
+
+
+  // 5. Final Verdict (y: colY - 100 to colY - 20)
+  const verdictY = colY - 85;
+  page.drawRectangle({
+    x: 40,
+    y: verdictY,
+    width: 515.28,
+    height: 65,
+    color: rgb(250/255, 250/255, 255/255)
+  });
+
+  page.drawRectangle({
+    x: 40,
+    y: verdictY,
+    width: 515.28,
+    height: 65,
+    borderColor: primaryColor,
+    borderWidth: 1
+  });
+
+  page.drawText('FINAL VERDICT', { x: 55, y: verdictY + 48, size: 9, font: fontBold, color: textColor });
+  
+  const verdictText = `Based on multimodal analysis combining joint telemetry and spatial visual processing, the player exhibits a Grade ${finalGrade} mechanism. Focus on the vision-enhanced feedback for holistic improvement.`;
+  page.drawText(cleanText(verdictText), {
+    x: 55,
+    y: verdictY + 34,
+    size: 8,
+    font: fontRegular,
+    color: grayColor,
+    maxWidth: 350,
     lineHeight: 11
   });
 
-  // Draw coaching tip
-  const awadhiTip = data.agentOutput?.vernacular_feedback?.coaching_tips_awadhi;
-  const hindiTip = data.numbersOnlyOutput?.vernacular_feedback?.coaching_tips_hindi;
-  
-  if (awadhiTip) {
-    page.drawText(cleanText(`Awadhi Tip: "${awadhiTip}"`), {
-      x: commentsX + 15,
-      y: blockY + 40,
-      size: 8,
-      font: fontRegular,
-      color: rgb(124/255, 58/255, 237/255), // Purple
-      maxWidth: commentsWidth - 30,
-      lineHeight: 10
-    });
-  } else if (hindiTip) {
-    page.drawText(cleanText(`Hindi Tip: "${hindiTip}"`), {
-      x: commentsX + 15,
-      y: blockY + 40,
-      size: 8,
-      font: fontRegular,
-      color: rgb(124/255, 58/255, 237/255), // Purple
-      maxWidth: commentsWidth - 30,
-      lineHeight: 10
-    });
-  }
+  // Large Verdict Grade Badge (Right side of verdict)
+  page.drawRectangle({
+    x: 440,
+    y: verdictY + 10,
+    width: 100,
+    height: 45,
+    color: finalGradeColor.bg
+  });
 
-  // 5. Brand footer branding
+  page.drawText('OVERALL GRADE', {
+    x: 440,
+    y: verdictY + 44,
+    size: 6.5,
+    font: fontBold,
+    color: finalGradeColor.text,
+    maxWidth: 100,
+    lineHeight: 8
+  });
+
+  page.drawText(finalGrade, {
+    x: 440 + 42,
+    y: verdictY + 16,
+    size: 22,
+    font: fontBold,
+    color: finalGradeColor.text
+  });
+
+  // 6. Footer branding
   page.drawText('Generated by PitchVision AI — Professional Multimodal Scouting for Grassroots Cricket.', {
     x: 40,
-    y: 30,
+    y: 20,
     size: 7.5,
     font: fontRegular,
     color: grayColor,
