@@ -9,14 +9,14 @@ export async function GET() {
   return NextResponse.json({ 
     status: "ok", 
     message: "PitchVision AI API is live",
-    env_configured: !!process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+    env_configured: !!(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY),
     timestamp: new Date().toISOString()
   });
 }
 
 export async function POST(req: Request) {
   try {
-    const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY;
     
     if (!apiKey) {
       return NextResponse.json({ error: "Config Error", message: "API Key missing" }, { status: 500 });
@@ -32,18 +32,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Parse Error", message: "Invalid JSON" }, { status: 400 });
     }
 
-    const { player_name, location, discipline, hand, biometrics, analysis } = body;
+    const { player_name, location, discipline, hand, biometrics, analysis, frame_image } = body;
 
     const systemPrompt = `You are PitchVision AI, an elite Biomechanical Analyst for Grassroots Cricket.
 Your task is to analyze mechanical joint angles (elbow extension, knee bracing, head stability) against professional benchmarks.
 Identify structural strengths and weaknesses, and flag any illegal bowling actions (flexion > 15 degrees).
+
+CRITICAL INSTRUCTION: You MUST NOT invent your own numeric scores. The Bio-Engine Scoring math provided in the prompt is the absolute source of truth. Use the provided image ONLY to provide visual context (e.g., 'Due to camera occlusion...', or 'The image confirms...'). Do not let the image override the hard mathematical percentages.
+
+GRADING RULES — use ONLY these three grades, nothing else:
+- "A" (Elite): Stance Match >= 72%. Mechanics are at professional standard.
+- "B" (Developing): Stance Match 45%–71%. Good foundation, needs specific corrections.
+- "C" (Needs Work): Stance Match < 45%. Multiple significant mechanical deviations.
+Note: Camera angle introduces ~10° of phantom measurement error for side-on footage. Account for this leniency.
 
 You MUST return your final response as valid JSON matching the following schema:
 {
   "evaluation": {
     "strengths": ["string"],
     "weaknesses": ["string"],
-    "mechanical_grade": "A|B|C|D",
+    "mechanical_grade": "A|B|C",
     "technical_summary": "string"
   },
   "vernacular_feedback": {
@@ -65,11 +73,29 @@ Analyze the following player statistics and biomechanical joint angles:
 
 Generate the structured JSON response. Return only raw, valid JSON.`;
 
+    const messages: any[] = [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: userPrompt }
+        ]
+      }
+    ];
+
+    if (frame_image) {
+      try {
+        // AI SDK handles full Data URLs safely when passed as a string or URL object.
+        messages[0].content.push({ type: 'image', image: new URL(frame_image) });
+      } catch (e) {
+        console.error("Invalid image URL format", e);
+      }
+    }
+
     try {
       const { text, steps } = await generateText({
-        model: googleProvider('gemini-2.5-flash-lite'),
+        model: googleProvider('gemini-2.5-flash'), // Reverting to 2.5 series which is supported by their SDK version
         system: systemPrompt,
-        prompt: userPrompt,
+        messages: messages,
         temperature: 0.1,
         maxSteps: 3,
         tools: {
@@ -89,7 +115,9 @@ Generate the structured JSON response. Return only raw, valid JSON.`;
         }
       });
 
-      if (!text) throw new Error("Empty AI response");
+      if (!text || typeof text !== 'string') {
+        throw new Error("Empty or invalid AI response format");
+      }
 
       // Robust JSON extraction: Strip markdown code blocks if present
       let cleanText = text.trim();
