@@ -74,6 +74,9 @@ export async function POST(req: Request) {
           console.log(`[EMAIL] Resend delivery succeeded. Message ID: ${resendResponse.data?.id}`);
         } else {
           errorLog += `Resend failed: ${resendResponse.error.message}. `;
+          if (resendResponse.error.message.includes("testing emails")) {
+            errorLog += `[SANDBOX_RESTRICTION] `;
+          }
         }
       } catch (err: any) {
         errorLog += `Resend exception: ${err.message}. `;
@@ -162,9 +165,14 @@ export async function POST(req: Request) {
     }
 
     if (dispatchSuccess) {
+      const isSandboxRestriction = errorLog.includes("[SANDBOX_RESTRICTION]");
       return NextResponse.json({
-        success: true,
-        message: `Report PDF successfully sent using ${dispatchMethod}!`,
+        success: !isSandboxRestriction,
+        sandbox_restriction: isSandboxRestriction,
+        allowed_email: "mohdtabishkhan001@gmail.com",
+        message: isSandboxRestriction 
+          ? "Resend is in Sandbox Mode. Real emails can only be sent to the registered developer address: mohdtabishkhan001@gmail.com."
+          : `Report PDF successfully sent using ${dispatchMethod}!`,
         previewUrl: previewUrl || undefined,
         recipient: report.email
       });

@@ -613,6 +613,13 @@ export default function Home() {
           previewUrl: resData.previewUrl
         });
         addLog(`📧 Dispatch Agent: PDF successfully delivered to ${directEmail}.`, "Dispatch", "success");
+      } else if (resData.sandbox_restriction) {
+        setDirectEmailStatus({
+          success: false,
+          message: `Resend Sandbox Mode: Real emails can only be sent to the registered developer address: ${resData.allowed_email}. Enter that address, or click the '[Preview Email Link]' below to view the email and download the PDF!`,
+          previewUrl: resData.previewUrl
+        });
+        addLog(`⚠️ Dispatch Agent: Sandbox restriction detected. Real deliveries restricted to ${resData.allowed_email}. Preview mailbox compiled.`, "Dispatch", "warning");
       } else {
         setDirectEmailStatus({
           success: false,
