@@ -7,6 +7,7 @@ export default function ScoutingReportPage() {
   const [email, setEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [sendStatus, setSendStatus] = useState<{ success?: boolean; message?: string; previewUrl?: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const handleSendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +71,15 @@ export default function ScoutingReportPage() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (data && typeof window !== "undefined" && window.location.hash === "#print") {
+      const t = setTimeout(() => {
+        window.print();
+      }, 600);
+      return () => clearTimeout(t);
+    }
+  }, [data]);
 
   if (!data) {
     return (
@@ -169,6 +179,21 @@ export default function ScoutingReportPage() {
             className="flex items-center gap-2 bg-zinc-900 text-white border border-zinc-800 hover:bg-zinc-800 px-4 py-2.5 rounded-none text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
           >
             🖨️ Print Dossier
+          </button>
+
+          {/* Copy Link Button */}
+          <button 
+            type="button"
+            onClick={() => {
+              const url = window.location.href.split("#")[0];
+              navigator.clipboard.writeText(url).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              });
+            }}
+            className="flex items-center gap-2 bg-zinc-900 text-white border border-zinc-800 hover:bg-zinc-800 px-4 py-2.5 rounded-none text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer min-w-[110px] justify-center"
+          >
+            {copied ? "✅ Copied!" : "🔗 Copy Link"}
           </button>
 
           {/* Email Dispatch Form */}
