@@ -20,7 +20,8 @@ import {
   Upload, 
   User, 
   Video, 
-  AlertCircle
+  AlertCircle,
+  ArrowLeft
 } from "lucide-react";
 
 // Types for joint positions
@@ -55,6 +56,7 @@ export default function Home() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
   const [progress, setProgress] = useState(0);
 
   // Vision references & instances
@@ -611,65 +613,233 @@ export default function Home() {
 
 
 
+  if (!showDashboard) {
+    return (
+      <div className="min-h-screen bg-[#000000] text-white font-sans antialiased flex flex-col relative overflow-y-auto selection:bg-[#FF6B00]/20 selection:text-[#FF6B00]">
+        
+        {/* Section 1: Navigation Bar */}
+        <header className="fixed top-0 left-0 right-0 z-50 bg-[#000000]/60 backdrop-blur-md border-b border-zinc-900/60 px-6 py-4">
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            {/* Left: Logo */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-black">
+                <Activity className="w-4 h-4" />
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="font-extrabold text-sm tracking-widest text-white uppercase font-sans">PLAYVISION</span>
+              </div>
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex items-center">
+              <button 
+                type="button" 
+                onClick={() => setShowDashboard(true)} 
+                className="px-4 py-2 bg-white hover:bg-zinc-200 text-black font-extrabold text-xs tracking-wider rounded-none uppercase transition-all"
+              >
+                GET STARTED
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* HERO PAGE SECTION (Backdrop fully constrained here) */}
+        <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden w-full z-10">
+          {/* Full-screen Cinematic Visual Background Backdrop */}
+          <div className="absolute inset-0 z-0 select-none pointer-events-none">
+            {/* Dark edge vignette and bottom gradients for perfect contrast */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#000000] via-[#000000]/40 to-[#000000] z-10" />
+            <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#000000]/75 to-[#000000] z-10" />
+            <img 
+              src="/images/cricket_hero_visual.png" 
+              alt="Cricket Motion Trail Analytics Backdrop" 
+              className="w-full h-full object-cover opacity-50 scale-105"
+            />
+          </div>
+
+          {/* Section 2: Overlaid Typography Content Block */}
+          <main className="relative z-20 flex-1 w-full max-w-6xl mx-auto px-6 pt-32 pb-16 flex flex-col items-center justify-center text-center my-auto min-h-[600px]">
+            <div className="max-w-3xl space-y-6 flex flex-col items-center py-16">
+              <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-white tracking-tight leading-[1.05] drop-shadow-sm select-text">
+                 More time coaching,<br />less time analyzing.
+              </h1>
+              
+              <p className="text-base sm:text-lg text-zinc-300 max-w-xl mx-auto font-medium leading-relaxed drop-shadow-sm select-text">
+                Film analysis in minutes, not hours. Standardizing cricket player joint biomechanics with edge artificial intelligence.
+              </p>
+
+              <div className="flex items-center justify-center gap-4 pt-4">
+                <button 
+                  type="button" 
+                  onClick={() => setShowDashboard(true)}
+                  className="px-8 py-3.5 bg-white hover:bg-zinc-200 text-black font-black text-xs tracking-widest rounded-none uppercase transition-all shadow-lg"
+                >
+                  GET STARTED
+                </button>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        {/* SECOND PAGE SECTION: Standalone Premium Feature screen (completely clean background) */}
+        <section className="relative z-20 w-full bg-[#000000] border-t border-zinc-900/60 py-32 px-6 md:px-16 flex items-center justify-center min-h-screen">
+          <div className="max-w-7xl mx-auto w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+              
+              {/* Left Column: Complex Visual Showcase */}
+              <div className="relative group w-full max-w-lg lg:max-w-none mx-auto aspect-[4/3] lg:aspect-square bg-zinc-955 border border-zinc-900 overflow-hidden flex items-center justify-center shadow-2xl">
+                {/* Textured grid backdrop behind the image */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:2rem_2rem] opacity-20 z-0" />
+                
+                {/* High-contrast sports image cropped into container */}
+                <img 
+                  src="/images/cricket_feature_visual.png" 
+                  alt="Sports Science Thermal Biomechanics Tracking" 
+                  className="w-full h-full object-cover filter contrast-125 brightness-75 grayscale opacity-70 z-10 scale-100 group-hover:scale-102 transition-transform duration-700"
+                />
+
+                {/* Glowing decorative frame to mimic sports thermal tracker */}
+                <div className="absolute inset-0 border-[8px] border-black/80 z-20 pointer-events-none" />
+              </div>
+
+              {/* Right Column: Content & Copy */}
+              <div className="space-y-8 text-left max-w-xl lg:max-w-none mx-auto lg:mx-0">
+                {/* Tagline */}
+                <div className="flex items-center gap-3">
+                  <span className="w-3 h-3 bg-[#FF6B00] shrink-0" />
+                  <span className="text-xs font-black tracking-widest text-[#FF6B00] uppercase font-mono">
+                    COMPUTER VISION
+                  </span>
+                </div>
+
+                {/* Heading */}
+                <h2 className="text-5xl sm:text-6xl font-black text-white tracking-tight leading-[1.05] uppercase font-sans">
+                  Track every movement.
+                </h2>
+
+                {/* Body Text */}
+                <p className="text-base sm:text-lg text-zinc-300 leading-relaxed font-medium">
+                  Computer vision automatically tracks player positions, movements, and actions. Get detailed analytics on speed, distance, and positioning in real-time.
+                </p>
+
+                {/* Action Trigger */}
+                <div className="pt-4">
+                  <button 
+                    onClick={() => setShowDashboard(true)}
+                    className="px-8 py-4 border border-zinc-700 hover:border-zinc-500 bg-zinc-950 text-white font-black text-xs tracking-widest rounded-none uppercase transition-all hover:bg-zinc-900 shadow-xl"
+                  >
+                    Explore Analytics Engine
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2.7: Standalone Cinematic Visual Showcase (Pure Image, Full-Bleed, No Text, No Box Border) */}
+        <section className="relative z-20 w-full overflow-hidden bg-[#000000] border-y border-zinc-950">
+          <div className="w-full h-[50vh] sm:h-[60vh] lg:h-[70vh] relative overflow-hidden bg-black select-none pointer-events-none">
+            {/* Ambient scanning lines overlay */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0)_95%,rgba(255,255,255,0.03)_95%)] bg-[size:100%_8px] z-20 opacity-20" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#18181b_1px,transparent_1px),linear-gradient(to_bottom,#18181b_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20 z-10" />
+
+            {/* Seamless Cinematic Vignettes to dissolve boxed border feel */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black z-25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-25" />
+
+            {/* The primary graphic - styled with custom sports-science filters (high-tech cyan/blue tint) */}
+            <img 
+              src="/images/cricket_hero_visual.png" 
+              alt="Immersive Widescreen Cricket Biomechanical Telemetry" 
+              className="w-full h-full object-cover opacity-80 filter brightness-[0.75] contrast-[1.3] saturate-[1.2] hue-rotate-[160deg] scale-105"
+            />
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="relative z-20 border-t border-zinc-950 py-10 px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-zinc-500 uppercase tracking-widest bg-[#000000]/60 w-full">
+          <div className="flex flex-col gap-1.5 text-center md:text-left">
+            <span>© 2026 PLAYVISION INC. ALL RIGHTS RESERVED.</span>
+            <div className="text-zinc-650 font-mono text-[9px] flex flex-wrap gap-x-4 gap-y-1 justify-center md:justify-start">
+              <span>TEAM LEADER: MOHD. TABISH KHAN</span>
+              <span className="text-zinc-800">•</span>
+              <span>TEAM MEMBER: RAJNEESH VERMA</span>
+            </div>
+          </div>
+          <span className="text-zinc-500 font-bold px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-none">TEAM NEURAL NEX</span>
+        </footer>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#fbf8ff] text-[#2c3149] font-sans antialiased flex selection:bg-[#4a4bd7]/20 selection:text-[#4a4bd7]">
+    <div className="min-h-screen bg-black text-[#f4f4f5] font-sans antialiased flex selection:bg-[#FF6B00]/20 selection:text-[#FF6B00]">
       
       {/* ==================== LEFT SIDEBAR NAVIGATION ==================== */}
-      <aside className={`bg-[#f3f2ff] border-r border-[#ecedff] hidden md:flex flex-col shrink-0 justify-between h-screen sticky top-0 transition-all duration-300 ${isSidebarOpen ? "w-72 p-6" : "w-20 p-4 items-center"}`}>
+      <aside className={`bg-black border-r border-zinc-900/60 hidden md:flex flex-col shrink-0 justify-between h-screen sticky top-0 transition-all duration-300 ${isSidebarOpen ? "w-72 p-6" : "w-20 p-4 items-center"}`}>
         <div className="space-y-8 w-full">
           {/* Brand & Identity */}
-          <div className={`flex items-center gap-3 ${!isSidebarOpen && "justify-center"}`}>
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-[#4a4bd7] flex items-center justify-center text-white shadow-md shadow-[#4a4bd7]/20">
+          <div onClick={() => setShowDashboard(false)} className={`flex items-center gap-3 cursor-pointer hover:opacity-85 transition-opacity ${!isSidebarOpen && "justify-center"}`}>
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-white flex items-center justify-center text-black">
               <Activity className="w-5 h-5" />
             </div>
             {isSidebarOpen && (
               <div className="overflow-hidden whitespace-nowrap">
-                <h1 className="text-base font-bold tracking-tight text-[#2c3149] flex items-center gap-1.5">
-                  PitchVision <span className="text-[#4a4bd7] font-mono text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#acb0ce] font-semibold">AI</span>
+                <h1 className="text-base font-bold tracking-tight text-[#f4f4f5] flex items-center gap-1.5 font-sans">
+                  PLAYVISION <span className="text-black font-mono text-[9px] px-2 py-0.5 rounded-full bg-white font-semibold">AI</span>
                 </h1>
-                <p className="text-[10px] text-[#595e78] font-medium tracking-wide">BIOMECHANICAL SCOUTING // v4.0</p>
+                <p className="text-[10px] text-zinc-500 font-medium tracking-wide uppercase">BIOMECHANICAL SCOUTING // v4.0</p>
               </div>
             )}
           </div>
 
           {/* Navigation Links */}
           <nav className="space-y-1.5 w-full">
-            <button className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4" : "justify-center px-0"} py-2.5 rounded-lg text-xs font-bold bg-[#4a4bd7] text-white transition-all text-left shadow-sm`}>
+            <button 
+              onClick={() => setShowDashboard(false)} 
+              className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4" : "justify-center px-0"} py-2.5 rounded-none text-xs font-semibold text-zinc-400 hover:text-white transition-all text-left mb-2 border border-zinc-900 bg-zinc-950/40`}
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              {isSidebarOpen && "Back to Home"}
+            </button>
+
+            <button className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4" : "justify-center px-0"} py-2.5 rounded-none text-xs font-bold bg-white text-black transition-all text-left shadow-sm`}>
               <Activity className="w-4 h-4 shrink-0" />
               {isSidebarOpen && "Live Analysis"}
             </button>
-            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-lg text-xs font-semibold text-[#595e78] opacity-60 cursor-not-allowed transition-all text-left`}>
+            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-none text-xs font-semibold text-zinc-500 opacity-60 cursor-not-allowed transition-all text-left`}>
               <div className="flex items-center gap-3">
                 <User className="w-4 h-4 shrink-0" />
                 {isSidebarOpen && "Player Library"}
               </div>
-              {isSidebarOpen && <Lock className="w-3 h-3 text-[#595e78]" />}
+              {isSidebarOpen && <Lock className="w-3 h-3 text-zinc-500" />}
             </button>
-            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-lg text-xs font-semibold text-[#595e78] opacity-60 cursor-not-allowed transition-all text-left`}>
+            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-none text-xs font-semibold text-zinc-500 opacity-60 cursor-not-allowed transition-all text-left`}>
               <div className="flex items-center gap-3">
                 <Cpu className="w-4 h-4 shrink-0" />
                 {isSidebarOpen && "Biomechanical Models"}
               </div>
-              {isSidebarOpen && <Lock className="w-3 h-3 text-[#595e78]" />}
+              {isSidebarOpen && <Lock className="w-3 h-3 text-zinc-500" />}
             </button>
-            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-lg text-xs font-semibold text-[#595e78] opacity-60 cursor-not-allowed transition-all text-left`}>
+            <button disabled className={`w-full flex items-center ${isSidebarOpen ? "gap-3 px-4 justify-between" : "justify-center px-0"} py-2.5 rounded-none text-xs font-semibold text-zinc-500 opacity-60 cursor-not-allowed transition-all text-left`}>
               <div className="flex items-center gap-3">
                 <MessageSquare className="w-4 h-4 shrink-0" />
                 {isSidebarOpen && "Execution Ledger"}
               </div>
-              {isSidebarOpen && <Lock className="w-3 h-3 text-[#595e78]" />}
+              {isSidebarOpen && <Lock className="w-3 h-3 text-zinc-500" />}
             </button>
           </nav>
         </div>
 
         {/* Sidebar Footer info */}
-        <div className={`pt-6 border-t border-[#ecedff] text-[10px] text-[#595e78] space-y-1 w-full ${!isSidebarOpen && "text-center"}`}>
-          <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 mb-2 rounded-lg bg-white border border-[#ecedff] hover:bg-[#ecedff] transition-colors mx-auto flex items-center justify-center">
+        <div className={`pt-6 border-t border-zinc-900/60 text-[10px] text-zinc-500 space-y-1 w-full ${!isSidebarOpen && "text-center"}`}>
+          <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 mb-2 rounded-none bg-zinc-950 border border-zinc-900/60 hover:bg-zinc-900 transition-colors mx-auto flex items-center justify-center">
             {isSidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
           {isSidebarOpen && (
             <>
-              <p className="font-semibold text-[#2c3149]">PitchVision AI Core</p>
+              <p className="font-semibold text-zinc-400">PlayVision AI Core</p>
               <p suppressHydrationWarning>Local time: {isMounted ? (analysisTimestamp || new Date().toLocaleTimeString()) : '--:--'}</p>
             </>
           )}
@@ -680,20 +850,25 @@ export default function Home() {
       <div className="flex-1 flex flex-col min-w-0">
         
         {/* Top Header Bar */}
-        <header className="border-b border-[#ecedff] bg-white px-6 py-4 flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-2">
+        <header className="border-b border-zinc-900/60 bg-black/60 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setShowDashboard(false)}
+              className="flex items-center gap-1.5 px-3 py-1.5 border border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:text-white hover:bg-zinc-900 text-[10px] font-bold uppercase transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              Back
+            </button>
+            <span className="text-zinc-800">|</span>
             {/* Mobile Brand */}
             <div className="flex items-center gap-2 md:hidden">
-              <div className="w-8 h-8 rounded-lg bg-[#4a4bd7] flex items-center justify-center text-white">
-                <Activity className="w-4 h-4" />
-              </div>
-              <span className="font-bold text-sm">PitchVision AI</span>
+              <span className="font-bold text-sm tracking-widest text-white uppercase font-sans">PLAYVISION</span>
             </div>
-            <span className="hidden md:inline text-xs font-bold text-[#595e78] uppercase tracking-wider">Dashboard // Live Analysis Engine</span>
+            <span className="hidden md:inline text-xs font-bold text-zinc-500 uppercase tracking-widest">Dashboard // Live Analysis Engine</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-xs bg-[#f3f2ff] border border-[#ecedff] rounded-full px-3 py-1 text-[#2c3149] font-semibold">
+            <div className="flex items-center gap-2 text-xs bg-zinc-950 border border-zinc-900 rounded-none px-3 py-1 text-zinc-300 font-semibold">
               <span className={isModelLoaded ? "w-2 h-2 rounded-full bg-[#10B981] shadow-sm" : "w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shadow-sm"}></span>
               {isModelLoaded ? "Vision Edge Ready" : "Loading Model WASM..."}
             </div>
@@ -701,304 +876,333 @@ export default function Home() {
         </header>
 
         {/* Scrollable central content feed */}
-        <main className="flex-1 max-w-3xl w-full mx-auto p-6 space-y-6">
+        <main className="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
           
-          {/* Card 1: Player Config Panel */}
-          <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#f3f2ff] pb-3">
-              <h3 className="text-xs font-bold text-[#2c3149] uppercase tracking-wider flex items-center gap-2">
-                <User className="w-4 h-4 text-[#4a4bd7]" /> Player Configuration
-              </h3>
+          {/* Clean Sports Science Header */}
+          <div className="space-y-1.5 pt-2 pb-6 border-b border-zinc-900">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black tracking-widest text-[#FF6B00] bg-[#FF6B00]/10 px-2.5 py-0.5 rounded-none border border-[#FF6B00]/20">LIVE SCAN</span>
+              <span className="text-[10px] font-black tracking-widest text-zinc-500 uppercase">BIOMECHANICAL ESTIMATION PORTAL</span>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[10px] font-bold text-[#595e78] mb-1.5 uppercase tracking-wider">Player Name</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-2.5 w-4 h-4 text-[#747995]" />
-                  <input 
-                    type="text" 
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    className="w-full bg-[#fbf8ff] border border-[#acb0ce] focus:border-[#4a4bd7] focus:ring-2 focus:ring-[#4a4bd7]/10 rounded-lg py-2 pl-9 pr-4 text-sm text-[#2c3149] focus:outline-none transition-all"
-                    placeholder="E.g. Aditya Verma"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-[#595e78] mb-1.5 uppercase tracking-wider">Location / Venue</label>
-                <div className="relative">
-                  <Upload className="absolute left-3 top-2.5 w-4 h-4 text-[#747995]" />
-                  <input 
-                    type="text" 
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="w-full bg-[#fbf8ff] border border-[#acb0ce] focus:border-[#4a4bd7] focus:ring-2 focus:ring-[#4a4bd7]/10 rounded-lg py-2 pl-9 pr-4 text-sm text-[#2c3149] focus:outline-none transition-all"
-                    placeholder="E.g. Aliganj Maidan, Lucknow"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div>
-                <label className="block text-[10px] font-bold text-[#595e78] mb-1.5 uppercase tracking-wider">Discipline</label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDiscipline("Fast Bowling");
-                      setCalculatedBiometrics(null);
-                      setEngineAnalysis(null);
-                      setAgentOutput(null);
-                      addLog("🎯 Analysis mode set to Fast Bowling.", "System", "info");
-                    }}
-                    className={
-                      discipline === "Fast Bowling" 
-                        ? "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-[#4a4bd7] border-[#4a4bd7] text-white shadow-md shadow-[#4a4bd7]/10" 
-                        : "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-[#fbf8ff] border-[#acb0ce] text-[#5c5e6e] hover:bg-[#f3f2ff]"
-                    }
-                  >
-                    <Activity className="w-3.5 h-3.5" />
-                    Fast Bowling
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDiscipline("Cover Drive");
-                      setCalculatedBiometrics(null);
-                      setEngineAnalysis(null);
-                      setAgentOutput(null);
-                      addLog("🏏 Analysis mode set to Cover Drive (Batting).", "System", "info");
-                    }}
-                    className={
-                      discipline === "Cover Drive" 
-                        ? "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-[#4a4bd7] border-[#4a4bd7] text-white shadow-md shadow-[#4a4bd7]/10" 
-                        : "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-[#fbf8ff] border-[#acb0ce] text-[#5c5e6e] hover:bg-[#f3f2ff]"
-                    }
-                  >
-                    <Award className="w-3.5 h-3.5" />
-                    Cover Drive
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-[#595e78] mb-1.5 uppercase tracking-wider">Stance / Hand</label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setHand("right")}
-                    className={
-                      hand === "right" 
-                        ? "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all bg-[#4a4bd7]/10 border-[#4a4bd7] text-[#4a4bd7]" 
-                        : "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all bg-[#fbf8ff] border-[#acb0ce] text-[#5c5e6e] hover:bg-[#f3f2ff]"
-                    }
-                  >
-                    Right-Handed
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHand("left")}
-                    className={
-                      hand === "left" 
-                        ? "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all bg-[#4a4bd7]/10 border-[#4a4bd7] text-[#4a4bd7]" 
-                        : "flex-1 py-2.5 rounded-lg text-xs font-bold border transition-all bg-[#fbf8ff] border-[#acb0ce] text-[#5c5e6e] hover:bg-[#f3f2ff]"
-                    }
-                  >
-                    Left-Handed
-                  </button>
-                </div>
-              </div>
-            </div>
+            <h2 className="text-3xl font-black text-white tracking-tight">
+              Skeletal Joint Calibration
+            </h2>
+            <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+              Real-time joint angle analysis powered by computer vision. Select Fast Bowling or Cover Drive and begin your session below.
+            </p>
           </div>
 
-          {/* Card 2: Video/Image Upload Overlay Player */}
-          <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] overflow-hidden flex flex-col relative group">
-            {!videoUrl ? (
-              <div className="w-full min-h-[320px] flex flex-col md:flex-row gap-4 p-5">
-                {/* Option 1: File Upload */}
-                <div 
-                  onClick={triggerUploadDropzone}
-                  className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border-2 border-dashed border-[#acb0ce] hover:border-[#4a4bd7] transition-all hover:bg-[#f3f2ff]/40 rounded-2xl group"
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-[#ecedff] border border-[#acb0ce] flex items-center justify-center text-[#4a4bd7] group-hover:scale-105 transition-all mb-4">
-                    <Video className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-sm font-bold text-[#2c3149] mb-1">Upload Match Footage</h3>
-                  <p className="text-xs text-[#595e78] max-w-xs mb-4">Browse or drag MP4 video / images</p>
-                  <button type="button" className="px-4 py-2 rounded-lg bg-[#ecedff] hover:bg-[#e4e7ff] text-xs font-bold text-[#4a4bd7] border border-[#acb0ce] transition-all">
-                    Select File
-                  </button>
-                  <input 
-                    type="file" 
-                    ref={fileInputRef}
-                    onChange={handleVideoUpload}
-                    accept="video/*,image/*"
-                    className="hidden"
-                  />
-                </div>
+          {/* Main Grid Wrapper */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            {/* Left Column (takes 7 cols): spacious visual analysis feed */}
+            <div className="lg:col-span-7 space-y-6">
+              
+              {/* Card 2: Video/Image Upload Overlay Player */}
+              <div className="bg-[#050508] border border-zinc-900 rounded-none overflow-hidden flex flex-col relative group">
+                {!videoUrl ? (
+                  <div className="w-full min-h-[320px] flex flex-col md:flex-row gap-4 p-5">
+                    {/* Option 1: File Upload */}
+                    <div 
+                      onClick={triggerUploadDropzone}
+                      className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border border-dashed border-zinc-800 hover:border-[#FF6B00] transition-all hover:bg-zinc-950/40 rounded-none group"
+                    >
+                      <div className="w-14 h-14 rounded-none bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[#FF6B00] group-hover:scale-105 transition-all mb-4">
+                        <Video className="w-7 h-7" />
+                      </div>
+                      <h3 className="text-sm font-bold text-white mb-1">Upload Match Footage</h3>
+                      <p className="text-xs text-zinc-400 max-w-xs mb-4">Browse or drag MP4 video / images</p>
+                      <button type="button" className="px-4 py-2 rounded-none bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-white border border-zinc-800 transition-all">
+                        Select File
+                      </button>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef}
+                        onChange={handleVideoUpload}
+                        accept="video/*,image/*"
+                        className="hidden"
+                      />
+                    </div>
 
-                {/* Option 2: Live Webcam Tracking */}
-                <div 
-                  onClick={handleStartWebcam}
-                  className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border-2 border-dashed border-[#acb0ce] hover:border-[#742fe5] transition-all hover:bg-[#fbf8ff] rounded-2xl group"
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-[#f5f3ff] border border-[#acb0ce] flex items-center justify-center text-[#742fe5] group-hover:scale-105 transition-all mb-4">
-                    <Camera className="w-7 h-7 animate-pulse" />
+                    {/* Option 2: Live Webcam Tracking */}
+                    <div 
+                      onClick={handleStartWebcam}
+                      className="flex-1 flex flex-col items-center justify-center p-6 text-center cursor-pointer border border-dashed border-zinc-800 hover:border-[#742fe5] transition-all hover:bg-zinc-950/40 rounded-none group"
+                    >
+                      <div className="w-14 h-14 rounded-none bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[#742fe5] group-hover:scale-105 transition-all mb-4">
+                        <Camera className="w-7 h-7 animate-pulse" />
+                      </div>
+                      <h3 className="text-sm font-bold text-white mb-1">Live Webcam Tracking</h3>
+                      <p className="text-xs text-zinc-400 max-w-xs mb-4">Real-time MediaPipe skeletal overlay</p>
+                      <button type="button" className="px-4 py-2 rounded-none bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-white border border-zinc-800 transition-all">
+                        Start Camera
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="text-sm font-bold text-[#2c3149] mb-1">Live Webcam Tracking</h3>
-                  <p className="text-xs text-[#595e78] max-w-xs mb-4">Real-time MediaPipe skeletal overlay</p>
-                  <button type="button" className="px-4 py-2 rounded-lg bg-[#f5f3ff] hover:bg-[#ede9fe] text-xs font-bold text-[#742fe5] border border-[#acb0ce] transition-all">
-                    Start Camera
-                  </button>
+                ) : (
+                  <div className="w-full relative flex flex-col items-center bg-black/60">
+                    {/* Media Container with absolute stacked canvas */}
+                    <div className="w-full relative flex items-center justify-center overflow-hidden">
+                      {isImage ? (
+                        <img
+                          ref={imageRef}
+                          src={videoUrl}
+                          className="max-h-[380px] w-auto object-contain block"
+                          onLoad={handleImageLoad}
+                          crossOrigin="anonymous"
+                          alt="Uploaded media"
+                        />
+                      ) : (
+                        <video
+                          ref={videoRef}
+                          src={isWebcamActive ? undefined : videoUrl}
+                          loop={!isWebcamActive}
+                          playsInline
+                          className="max-h-[380px] w-auto object-contain block"
+                          onPlay={() => setIsPlaying(true)}
+                          onPause={() => setIsPlaying(false)}
+                          crossOrigin="anonymous"
+                        />
+                      )}
+                      <canvas
+                        ref={canvasRef}
+                        className="absolute top-0 left-0 w-full h-full pointer-events-none object-contain"
+                      />
+                    </div>
+
+                    {/* Video controls / action bar */}
+                    <div className="w-full bg-[#050508] border-t border-zinc-900 px-4 py-3 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        {!isImage && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isPlaying) {
+                                videoRef.current?.pause();
+                              } else {
+                                videoRef.current?.play();
+                              }
+                            }}
+                            className="w-10 h-10 rounded-none bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 flex items-center justify-center text-white transition-colors"
+                          >
+                            {isPlaying ? <Pause className="w-4 h-4 text-[#FF6B00]" /> : <Play className="w-4 h-4 fill-[#FF6B00] text-[#FF6B00]" />}
+                          </button>
+                        )}
+
+                        {isWebcamActive ? (
+                          <button
+                            type="button"
+                            onClick={handleStopWebcam}
+                            className="px-3 py-2 rounded-none bg-rose-950/20 border border-rose-900 hover:bg-rose-900/40 text-xs font-semibold text-rose-400 flex items-center gap-1.5 transition-colors"
+                          >
+                            <Pause className="w-3.5 h-3.5" />
+                            Stop Camera
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={triggerUploadDropzone}
+                            className="px-3 py-2 rounded-none bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 text-xs font-semibold text-zinc-300 flex items-center gap-1.5 transition-colors"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            Swap Clip
+                          </button>
+                        )}
+                        <input 
+                          type="file" 
+                          ref={fileInputRef}
+                          onChange={handleVideoUpload}
+                          accept="video/*,image/*"
+                          className="hidden"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleFreezeAndAnalyze}
+                        disabled={isAnalyzing || !isModelLoaded}
+                        className={
+                          isAnalyzing 
+                            ? "px-5 py-2.5 rounded-none text-xs font-bold transition-all flex items-center gap-2 border bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed"
+                            : "px-5 py-2.5 rounded-none text-xs font-bold transition-all flex items-center gap-2 border bg-white hover:bg-zinc-200 text-black border-white"
+                        }
+                      >
+                        <Cpu className={isAnalyzing ? "w-4 h-4 animate-spin" : "w-4 h-4"} />
+                        {isAnalyzing ? "Analyzing Biomechanics..." : (isImage ? "Analyze Image" : "Freeze & Analyze")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Guidelines Calibration Tip Banner */}
+              <div className="rounded-none border border-zinc-900 bg-[#050508] p-4 flex gap-3 text-xs text-zinc-400 leading-relaxed">
+                <AlertCircle className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-white mb-0.5">Biomechanical Calibration Tip</p>
+                  <p>For the best analysis, ask the player to capture from a side-on or direct front profile. To evaluate fast bowlers, pause right at the **release keyframe**. For batsmen, pause at the **impact keyframe**.</p>
                 </div>
               </div>
-            ) : (
-              <div className="w-full relative flex flex-col items-center bg-[#ecedff]/30">
-                {/* Media Container with absolute stacked canvas */}
-                <div className="w-full relative flex items-center justify-center overflow-hidden">
-                  {isImage ? (
-                    <img
-                      ref={imageRef}
-                      src={videoUrl}
-                      className="max-h-[380px] w-auto object-contain block"
-                      onLoad={handleImageLoad}
-                      crossOrigin="anonymous"
-                      alt="Uploaded media"
-                    />
-                  ) : (
-                    <video
-                      ref={videoRef}
-                      src={isWebcamActive ? undefined : videoUrl}
-                      loop={!isWebcamActive}
-                      playsInline
-                      className="max-h-[380px] w-auto object-contain block"
-                      onPlay={() => setIsPlaying(true)}
-                      onPause={() => setIsPlaying(false)}
-                      crossOrigin="anonymous"
-                    />
-                  )}
-                  <canvas
-                    ref={canvasRef}
-                    className="absolute top-0 left-0 w-full h-full pointer-events-none object-contain"
-                  />
+
+            </div>
+
+            {/* Right Column (takes 5 cols): controls, configurations, and logs */}
+            <div className="lg:col-span-5 space-y-6">
+              
+              {/* Card 1: Player Config Panel */}
+              <div className="bg-[#050508] border border-zinc-900 rounded-none p-6 space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <User className="w-4 h-4 text-[#FF6B00]" /> Player Configuration
+                  </h3>
+                </div>
+                
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Player Name</label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-2.5 w-4 h-4 text-zinc-600" />
+                      <input 
+                        type="text" 
+                        value={playerName}
+                        onChange={(e) => setPlayerName(e.target.value)}
+                        className="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-none py-2 pl-9 pr-4 text-sm text-white focus:outline-none transition-all"
+                        placeholder="E.g. Aditya Verma"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Location / Venue</label>
+                    <div className="relative">
+                      <Upload className="absolute left-3 top-2.5 w-4 h-4 text-zinc-600" />
+                      <input 
+                        type="text" 
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        className="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-none py-2 pl-9 pr-4 text-sm text-white focus:outline-none transition-all"
+                        placeholder="E.g. Aliganj Maidan, Lucknow"
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                {/* Video controls / action bar */}
-                <div className="w-full bg-white border-t border-[#ecedff] px-4 py-3 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    {!isImage && (
+                <div className="grid grid-cols-1 gap-4 pt-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Discipline</label>
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => {
-                          if (isPlaying) {
-                            videoRef.current?.pause();
-                          } else {
-                            videoRef.current?.play();
-                          }
+                          setDiscipline("Fast Bowling");
+                          setCalculatedBiometrics(null);
+                          setEngineAnalysis(null);
+                          setAgentOutput(null);
+                          addLog("🎯 Analysis mode set to Fast Bowling.", "System", "info");
                         }}
-                        className="w-10 h-10 rounded-lg bg-white border border-[#acb0ce] hover:bg-[#fbf8ff] flex items-center justify-center text-[#2c3149] transition-colors"
+                        className={
+                          discipline === "Fast Bowling" 
+                            ? "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-white border-white text-black font-black" 
+                            : "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                        }
                       >
-                        {isPlaying ? <Pause className="w-4 h-4 text-[#4a4bd7]" /> : <Play className="w-4 h-4 fill-[#4a4bd7] text-[#4a4bd7]" />}
+                        <Activity className="w-3.5 h-3.5" />
+                        Fast Bowling
                       </button>
-                    )}
-
-                    {isWebcamActive ? (
                       <button
                         type="button"
-                        onClick={handleStopWebcam}
-                        className="px-3 py-2 rounded-lg bg-[#fee2e2] border border-[#f87171] hover:bg-[#fecaca] text-xs font-semibold text-[#991b1b] flex items-center gap-1.5 transition-colors"
+                        onClick={() => {
+                          setDiscipline("Cover Drive");
+                          setCalculatedBiometrics(null);
+                          setEngineAnalysis(null);
+                          setAgentOutput(null);
+                          addLog("🏏 Analysis mode set to Cover Drive (Batting).", "System", "info");
+                        }}
+                        className={
+                          discipline === "Cover Drive" 
+                            ? "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-white border-white text-black font-black" 
+                            : "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all flex items-center justify-center gap-2 bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                        }
                       >
-                        <Pause className="w-3.5 h-3.5" />
-                        Stop Camera
+                        <Award className="w-3.5 h-3.5" />
+                        Cover Drive
                       </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={triggerUploadDropzone}
-                        className="px-3 py-2 rounded-lg bg-white border border-[#acb0ce] hover:bg-[#fbf8ff] text-xs font-semibold text-[#5c5e6e] hover:text-[#2c3149] flex items-center gap-1.5 transition-colors"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        Swap Clip
-                      </button>
-                    )}
-                    <input 
-                      type="file" 
-                      ref={fileInputRef}
-                      onChange={handleVideoUpload}
-                      accept="video/*,image/*"
-                      className="hidden"
-                    />
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleFreezeAndAnalyze}
-                    disabled={isAnalyzing || !isModelLoaded}
-                    className={
-                      isAnalyzing 
-                        ? "px-5 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 border shadow-sm bg-[#e4e7ff] border-[#acb0ce] text-[#747995] cursor-not-allowed"
-                        : "px-5 py-2.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 border shadow-sm bg-[#4a4bd7] hover:bg-[#3d3dcb] text-white border-[#4a4bd7] hover:scale-[1.01]"
-                    }
-                  >
-                    <Cpu className={isAnalyzing ? "w-4 h-4 animate-spin" : "w-4 h-4"} />
-                    {isAnalyzing ? "Analyzing Biomechanics..." : (isImage ? "Analyze Image" : "Freeze & Analyze")}
-                  </button>
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Stance / Hand</label>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setHand("right")}
+                        className={
+                          hand === "right" 
+                            ? "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all bg-white border-white text-black font-black" 
+                            : "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                        }
+                      >
+                        Right-Handed
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHand("left")}
+                        className={
+                          hand === "left" 
+                            ? "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all bg-white border-white text-black font-black" 
+                            : "flex-1 py-2.5 rounded-none text-xs font-bold border transition-all bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"
+                        }
+                      >
+                        Left-Handed
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* Guidelines Banner */}
-          <div className="rounded-xl border border-[#ecedff] bg-[#f3f2ff] p-4 flex gap-3 text-xs text-[#595e78] leading-relaxed">
-            <AlertCircle className="w-4 h-4 text-[#742fe5] shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-[#2c3149] mb-0.5">Biomechanical Calibration Tip</p>
-              <p>For the best analysis, ask the player to capture from a side-on or direct front profile. To evaluate fast bowlers, pause right at the **release keyframe**. For batsmen, pause at the **impact keyframe**.</p>
-            </div>
-          </div>
+              {/* Card 3: Agent Execution Ledger */}
+              <div className="bg-[#050508] border border-zinc-900 rounded-none overflow-hidden flex flex-col h-[280px]">
+                <div className="bg-zinc-950 px-4 py-2.5 border-b border-zinc-900 flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-wider text-[#FF6B00] flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00]/20 border border-[#FF6B00]/50 animate-ping"></span>
+                    AGENT EXECUTION LEDGER
+                  </span>
+                  <span className="text-[10px] font-mono text-zinc-500">POLL_INTERVAL: Client Edge</span>
+                </div>
+                
+                <div className="p-3 flex-1 overflow-y-auto space-y-1 bg-black/40">
+                  {[...logs].reverse().map((log, idx) => {
+                    const statusIcon = () => {
+                      switch (log.status) {
+                        case "success": return { icon: "✓", cls: "text-emerald-400 bg-emerald-950/20 border border-emerald-900" };
+                        case "warning": return { icon: "!", cls: "text-amber-400 bg-amber-950/20 border border-amber-900" };
+                        case "error": return { icon: "✕", cls: "text-rose-400 bg-rose-950/20 border border-rose-900" };
+                        case "processing": return { icon: "◎", cls: "text-[#FF6B00] bg-[#050508] border border-zinc-850 animate-pulse" };
+                        default: return { icon: "·", cls: "text-zinc-500 bg-zinc-950" };
+                      }
+                    };
+                    const agentColors: Record<string, string> = {
+                      Telemetry: "text-[#FF6B00] font-semibold", Evaluation: "text-[#FF6B00] font-semibold",
+                      Liaison: "text-amber-500 font-semibold", Scout: "text-emerald-400 font-semibold",
+                      Dispatch: "text-teal-400 font-semibold", System: "text-zinc-500"
+                    };
+                    const { icon, cls } = statusIcon();
+                    const cleanMsg = log.message.replace(/^[\p{Emoji}\s]+/u, "").trim();
 
-          {/* Card 3: Agent Execution Ledger */}
-          <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] overflow-hidden flex flex-col h-[280px]">
-            <div className="bg-[#f3f2ff] px-4 py-2.5 border-b border-[#ecedff] flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wider text-[#4a4bd7] flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#4a4bd7]/20 border border-[#4a4bd7]/50 animate-ping"></span>
-                AGENT EXECUTION LEDGER
-              </span>
-              <span className="text-[10px] font-mono text-[#747995]">POLL_INTERVAL: Client Edge</span>
-            </div>
-            
-            <div className="p-3 flex-1 overflow-y-auto space-y-1 bg-[#fbf8ff]/60">
-              {[...logs].reverse().map((log, idx) => {
-                const statusIcon = () => {
-                  switch (log.status) {
-                    case "success": return { icon: "✓", cls: "text-[#10B981] bg-emerald-50 border border-emerald-200" };
-                    case "warning": return { icon: "!", cls: "text-amber-600 bg-amber-50 border border-amber-200" };
-                    case "error": return { icon: "✕", cls: "text-rose-600 bg-rose-50 border border-rose-200" };
-                    case "processing": return { icon: "◎", cls: "text-[#4a4bd7] bg-[#f3f2ff] border border-[#acb0ce] animate-pulse" };
-                    default: return { icon: "·", cls: "text-[#595e78] bg-[#fbf8ff]" };
-                  }
-                };
-                const agentColors: Record<string, string> = {
-                  Telemetry: "text-[#4a4bd7] font-semibold", Evaluation: "text-[#742fe5] font-semibold",
-                  Liaison: "text-amber-700 font-semibold", Scout: "text-[#10B981] font-semibold",
-                  Dispatch: "text-teal-700 font-semibold", System: "text-[#595e78]"
-                };
-                const { icon, cls } = statusIcon();
-                const cleanMsg = log.message.replace(/^[\p{Emoji}\s]+/u, "").trim();
+                    return (
+                      <div key={idx} className="flex items-start gap-2 font-mono text-[11px] leading-snug py-0.5 border-b border-zinc-900/40 last:border-0">
+                        <span className="text-zinc-600 text-[10px] pt-0.5 shrink-0 w-[52px]">{log.timestamp}</span>
+                        <span className={"shrink-0 w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold " + cls}>{icon}</span>
+                        <span className={"shrink-0 font-semibold " + (agentColors[log.agent] || "text-zinc-400")}>{log.agent}</span>
+                        <span className="text-zinc-300">{cleanMsg}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
-                return (
-                  <div key={idx} className="flex items-start gap-2 font-mono text-[11px] leading-snug py-0.5 border-b border-[#ecedff]/50 last:border-0">
-                    <span className="text-[#747995] text-[10px] pt-0.5 shrink-0 w-[52px]">{log.timestamp}</span>
-                    <span className={"shrink-0 w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold " + cls}>{icon}</span>
-                    <span className={"shrink-0 font-semibold " + (agentColors[log.agent] || "text-[#595e78]")}>{log.agent}</span>
-                    <span className="text-[#2c3149]">{cleanMsg}</span>
-                  </div>
-                );
-              })}
             </div>
+
           </div>
 
           {/* Card 4: Telemetry Results */}
@@ -1006,27 +1210,27 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
               {/* Telemetry metrics list */}
-              <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] p-5 space-y-4">
-                <h4 className="text-[10px] font-bold text-[#595e78] uppercase tracking-wider">Joint Telemetry</h4>
+              <div className="bg-[#050508] border border-zinc-900 rounded-none p-5 space-y-4">
+                <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Joint Telemetry</h4>
                 
                 {discipline === "Fast Bowling" ? (
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#595e78] font-medium">Elbow Flexion</span>
-                        <span className="font-bold text-[#2c3149] font-mono">{calculatedBiometrics.bowling_arm_elbow_angle}°</span>
+                        <span className="text-zinc-400 font-medium">Elbow Flexion</span>
+                        <span className="font-bold text-white font-mono">{calculatedBiometrics.bowling_arm_elbow_angle}°</span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#ecedff] rounded-full overflow-hidden">
-                        <div className={calculatedBiometrics.bowling_arm_elbow_angle > 15 ? "h-full bg-rose-500" : "h-full bg-[#4a4bd7]"} style={{ width: Math.min(100, (calculatedBiometrics.bowling_arm_elbow_angle / 180) * 100) + "%" }}></div>
+                      <div className="w-full h-1.5 bg-zinc-800 rounded-none overflow-hidden">
+                        <div className={calculatedBiometrics.bowling_arm_elbow_angle > 15 ? "h-full bg-rose-500" : "h-full bg-[#FF6B00]"} style={{ width: Math.min(100, (calculatedBiometrics.bowling_arm_elbow_angle / 180) * 100) + "%" }}></div>
                       </div>
                     </div>
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#595e78] font-medium">Knee Brace Angle</span>
-                        <span className="font-bold text-[#2c3149] font-mono">{calculatedBiometrics.front_knee_bracing_angle}°</span>
+                        <span className="text-zinc-400 font-medium">Knee Brace Angle</span>
+                        <span className="font-bold text-white font-mono">{calculatedBiometrics.front_knee_bracing_angle}°</span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#ecedff] rounded-full overflow-hidden">
-                        <div className="h-full bg-[#4a4bd7]" style={{ width: Math.min(100, (calculatedBiometrics.front_knee_bracing_angle / 180) * 100) + "%" }}></div>
+                      <div className="w-full h-1.5 bg-zinc-800 rounded-none overflow-hidden">
+                        <div className="h-full bg-[#FF6B00]" style={{ width: Math.min(100, (calculatedBiometrics.front_knee_bracing_angle / 180) * 100) + "%" }}></div>
                       </div>
                     </div>
                   </div>
@@ -1034,20 +1238,20 @@ export default function Home() {
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#595e78] font-medium">Elbow Angle</span>
-                        <span className="font-bold text-[#2c3149] font-mono">{calculatedBiometrics.leading_elbow_angle}°</span>
+                        <span className="text-zinc-400 font-medium">Elbow Angle</span>
+                        <span className="font-bold text-white font-mono">{calculatedBiometrics.leading_elbow_angle}°</span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#ecedff] rounded-full overflow-hidden">
-                        <div className="h-full bg-[#4a4bd7]" style={{ width: Math.min(100, (calculatedBiometrics.leading_elbow_angle / 180) * 100) + "%" }}></div>
+                      <div className="w-full h-1.5 bg-zinc-800 rounded-none overflow-hidden">
+                        <div className="h-full bg-[#FF6B00]" style={{ width: Math.min(100, (calculatedBiometrics.leading_elbow_angle / 180) * 100) + "%" }}></div>
                       </div>
                     </div>
                     <div>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#595e78] font-medium">Knee Stride Flex</span>
-                        <span className="font-bold text-[#2c3149] font-mono">{calculatedBiometrics.front_knee_flex_angle}°</span>
+                        <span className="text-zinc-400 font-medium">Knee Stride Flex</span>
+                        <span className="font-bold text-white font-mono">{calculatedBiometrics.front_knee_flex_angle}°</span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#ecedff] rounded-full overflow-hidden">
-                        <div className="h-full bg-[#4a4bd7]" style={{ width: Math.min(100, (calculatedBiometrics.front_knee_flex_angle / 180) * 100) + "%" }}></div>
+                      <div className="w-full h-1.5 bg-zinc-800 rounded-none overflow-hidden">
+                        <div className="h-full bg-[#FF6B00]" style={{ width: Math.min(100, (calculatedBiometrics.front_knee_flex_angle / 180) * 100) + "%" }}></div>
                       </div>
                     </div>
                   </div>
@@ -1055,16 +1259,16 @@ export default function Home() {
               </div>
 
               {/* Match accuracy circular score card */}
-              <div className="bg-white border border-[#ecedff] rounded-2xl shadow-[0_4px_16px_rgba(74,75,215,0.04)] p-5 flex flex-col items-center justify-center text-center">
-                <h4 className="text-[10px] font-bold text-[#595e78] uppercase tracking-wider mb-2 self-start">Bio Accuracy</h4>
+              <div className="bg-[#050508] border border-zinc-900 rounded-none p-5 flex flex-col items-center justify-center text-center">
+                <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2 self-start">Bio Accuracy</h4>
                 <div className="relative w-24 h-24 flex items-center justify-center">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                    <path className="text-[#ecedff]" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    <path className="text-[#4a4bd7]" strokeWidth="3" strokeDasharray={engineAnalysis.match_percentage + ", 100"} strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path className="text-zinc-800" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path className="text-[#FF6B00]" strokeWidth="3" strokeDasharray={engineAnalysis.match_percentage + ", 100"} strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                   </svg>
                   <div className="absolute flex flex-col">
-                    <span className="text-lg font-bold text-[#2c3149] font-mono">{engineAnalysis.match_percentage}%</span>
-                    <span className="text-[8px] text-[#595e78] font-bold uppercase tracking-wider">Precision</span>
+                    <span className="text-lg font-bold text-white font-mono">{engineAnalysis.match_percentage}%</span>
+                    <span className="text-[8px] text-zinc-400 font-bold uppercase tracking-wider">Precision</span>
                   </div>
                 </div>
               </div>
@@ -1077,38 +1281,38 @@ export default function Home() {
             <div className="flex flex-col gap-6">
 
               {/* Section Header */}
-              <div className="flex items-center justify-between border-b border-[#ecedff] pb-3">
+              <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#4a4bd7]" />
-                  <h4 className="text-xs font-bold text-[#2c3149] uppercase tracking-wider">Multi-Modal Comparison</h4>
+                  <Award className="w-4 h-4 text-[#FF6B00]" />
+                  <h4 className="text-xs font-bold text-white uppercase tracking-widest">Multi-Modal Comparison</h4>
                 </div>
-                <span className="text-[10px] text-[#595e78] font-mono">ID: PV-LKO-{isMounted ? Math.floor(1000 + Math.random() * 9000) : "0000"}</span>
+                <span className="text-[10px] text-zinc-500 font-mono">ID: PLAYVISION-LKO-{isMounted ? Math.floor(1000 + Math.random() * 9000) : "0000"}</span>
               </div>
 
               {/* Comparison explanation banner */}
-              <div className="rounded-xl border border-[#acb0ce]/30 bg-[#f3f2ff] px-4 py-3 flex gap-2.5 items-start text-xs text-[#2c3149]">
-                <TrendingUp className="w-4 h-4 shrink-0 mt-0.5 text-[#4a4bd7]" />
-                <span>Both requests processed the <strong>exact same telemetry numbers</strong>. Only the Vision-Enhanced model received the live visual context.</span>
+              <div className="rounded-none border border-zinc-900 bg-[#050508] px-4 py-3 flex gap-2.5 items-start text-xs text-white">
+                <TrendingUp className="w-4 h-4 shrink-0 mt-0.5 text-[#FF6B00]" />
+                <span className="text-zinc-300">Both requests processed the <strong>exact same telemetry numbers</strong>. Only the Vision-Enhanced model received the live visual context.</span>
               </div>
 
               {/* Side-by-side columns */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                 {/* --- NUMBERS ONLY COLUMN --- */}
-                <div className="bg-white border border-[#acb0ce] rounded-2xl shadow-sm flex flex-col overflow-hidden">
+                <div className="bg-[#050508] border border-zinc-900 rounded-none flex flex-col overflow-hidden">
                   {/* Column Header */}
-                  <div className="flex items-center gap-2 px-4 py-3 bg-[#fbf8ff] border-b border-[#ecedff]">
-                    <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">🔢 Numbers Only</span>
+                  <div className="flex items-center gap-2 px-4 py-3 bg-zinc-950 border-b border-zinc-900">
+                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">🔢 Numbers Only</span>
                     <div className="ml-auto">
                       {numbersOnlyOutput?.evaluation?.mechanical_grade && (() => {
                         const g = numbersOnlyOutput.evaluation.mechanical_grade;
                         return (
                           <span className={
                             g === 'A' 
-                              ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300" 
+                              ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-950/20 text-emerald-400 border-emerald-900/50" 
                               : g === 'B' 
-                                ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300" 
-                                : "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-rose-100 text-rose-800 border-rose-300"
+                                ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-950/20 text-amber-400 border-amber-900/50" 
+                                : "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-rose-950/20 text-rose-400 border-rose-900/50"
                           }>
                             {g === 'A' ? 'Grade A — Elite' : g === 'B' ? 'Grade B — Developing' : 'Grade C — Needs Work'}
                           </span>
@@ -1119,9 +1323,9 @@ export default function Home() {
 
                   <div className="p-5 flex flex-col gap-4 flex-1">
                     {/* Summary */}
-                    <div className="bg-[#fbf8ff] rounded-xl p-3 border border-[#ecedff]">
-                      <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider mb-1">Analyst Summary</p>
-                      <p className="text-xs text-[#595e78] leading-relaxed">{numbersOnlyOutput?.evaluation?.technical_summary || "—"}</p>
+                    <div className="bg-black/60 rounded-none p-3 border border-zinc-900">
+                      <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Analyst Summary</p>
+                      <p className="text-xs text-zinc-400 leading-relaxed">{numbersOnlyOutput?.evaluation?.technical_summary || "—"}</p>
                     </div>
 
                     {/* Strengths */}
@@ -1129,7 +1333,7 @@ export default function Home() {
                       <div className="space-y-1.5">
                         <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider">Strengths</p>
                         {numbersOnlyOutput.evaluation.strengths.map((s: string, i: number) => (
-                          <div key={i} className="flex gap-2 text-xs text-[#595e78] items-start">
+                          <div key={i} className="flex gap-2 text-xs text-[#a1a1aa] items-start">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" />
                             <span>{s}</span>
                           </div>
@@ -1140,9 +1344,9 @@ export default function Home() {
                     {/* Weaknesses */}
                     {numbersOnlyOutput?.evaluation?.weaknesses?.length > 0 && (
                       <div className="space-y-1.5">
-                        <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider">Weaknesses</p>
+                        <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Weaknesses</p>
                         {numbersOnlyOutput.evaluation.weaknesses.map((w: string, i: number) => (
-                          <div key={i} className="flex gap-2 text-xs text-[#595e78] items-start">
+                          <div key={i} className="flex gap-2 text-xs text-zinc-400 items-start">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0 mt-1.5" />
                             <span>{w}</span>
                           </div>
@@ -1152,30 +1356,30 @@ export default function Home() {
 
                     {/* Coaching tips */}
                     {numbersOnlyOutput?.vernacular_feedback?.coaching_tips_hindi && (
-                      <div className="bg-[#fbf8ff] rounded-xl p-3 border border-[#ecedff] mt-auto">
-                        <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider mb-1">Hindi Coaching Tip</p>
-                        <p className="text-[11px] text-[#595e78] leading-relaxed">{numbersOnlyOutput.vernacular_feedback.coaching_tips_hindi}</p>
+                      <div className="bg-black/60 rounded-none p-3 border border-zinc-900 mt-auto">
+                        <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mb-1">Hindi Coaching Tip</p>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">{numbersOnlyOutput.vernacular_feedback.coaching_tips_hindi}</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* --- VISION ENHANCED COLUMN --- */}
-                <div className="bg-white border-2 border-[#4a4bd7] rounded-2xl shadow-sm flex flex-col overflow-hidden relative">
-                  <div className="absolute top-0 right-0 bg-[#4a4bd7] text-white text-[8px] font-bold px-2 py-0.5 rounded-bl">RECOMMENDED</div>
+                <div className="bg-[#050508] border border-white rounded-none flex flex-col overflow-hidden relative">
+                  <div className="absolute top-0 right-0 bg-white text-black text-[8px] font-black px-2.5 py-1 uppercase tracking-widest">RECOMMENDED</div>
                   {/* Column Header */}
-                  <div className="flex items-center gap-2 px-4 py-3 bg-[#f3f2ff] border-b border-[#ecedff]">
-                    <span className="text-[10px] font-bold text-[#4a4bd7] uppercase tracking-wider">📸 Vision Enhanced</span>
-                    <div className="ml-auto pr-10 md:pr-0">
+                  <div className="flex items-center gap-2 px-4 py-3 bg-zinc-950 border-b border-zinc-900">
+                    <span className="text-[10px] font-bold text-white uppercase tracking-widest">📸 Vision Enhanced</span>
+                    <div className="ml-auto pr-24 md:pr-0">
                       {agentOutput?.evaluation?.mechanical_grade && (() => {
                         const g = agentOutput.evaluation.mechanical_grade;
                         return (
                           <span className={
                             g === 'A' 
-                              ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300" 
+                              ? "px-2.5 py-0.5 rounded-none text-[10px] font-bold border bg-emerald-950/20 text-emerald-400 border-emerald-900/50" 
                               : g === 'B' 
-                                ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-amber-100 text-amber-800 border-amber-300" 
-                                : "px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-rose-100 text-rose-800 border-rose-300"
+                                ? "px-2.5 py-0.5 rounded-none text-[10px] font-bold border bg-amber-950/20 text-amber-400 border-amber-900/50" 
+                                : "px-2.5 py-0.5 rounded-none text-[10px] font-bold border bg-rose-950/20 text-rose-400 border-rose-900/50"
                           }>
                             {g === 'A' ? 'Grade A — Elite' : g === 'B' ? 'Grade B — Developing' : 'Grade C — Needs Work'}
                           </span>
@@ -1186,18 +1390,18 @@ export default function Home() {
 
                   <div className="p-5 flex flex-col gap-4 flex-1">
                     {/* Summary */}
-                    <div className="bg-[#f3f2ff]/60 rounded-xl p-3 border border-[#ecedff]">
-                      <p className="text-[9px] font-bold text-[#4a4bd7] uppercase tracking-wider mb-1">Vision-Grounded Summary</p>
-                      <p className="text-xs text-[#2c3149] leading-relaxed">{agentOutput?.evaluation?.technical_summary || "—"}</p>
+                    <div className="bg-black/60 rounded-none p-3 border border-zinc-900">
+                      <p className="text-[9px] font-bold text-[#FF6B00] uppercase tracking-widest mb-1">Vision-Grounded Summary</p>
+                      <p className="text-xs text-white leading-relaxed">{agentOutput?.evaluation?.technical_summary || "—"}</p>
                     </div>
 
                     {/* Strengths */}
                     {agentOutput?.evaluation?.strengths?.length > 0 && (
                       <div className="space-y-1.5">
-                        <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider">Strengths</p>
+                        <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Strengths</p>
                         {agentOutput.evaluation.strengths.map((s: string, i: number) => (
-                          <div key={i} className="flex gap-2 text-xs text-[#2c3149] items-start">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#4a4bd7] shrink-0 mt-1.5" />
+                          <div key={i} className="flex gap-2 text-xs text-zinc-300 items-start">
+                            <span className="w-1.5 h-1.5 bg-white shrink-0 mt-1.5" />
                             <span>{s}</span>
                           </div>
                         ))}
@@ -1207,10 +1411,10 @@ export default function Home() {
                     {/* Weaknesses */}
                     {agentOutput?.evaluation?.weaknesses?.length > 0 && (
                       <div className="space-y-1.5">
-                        <p className="text-[9px] font-bold text-[#747995] uppercase tracking-wider">Weaknesses</p>
+                        <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Weaknesses</p>
                         {agentOutput.evaluation.weaknesses.map((w: string, i: number) => (
-                          <div key={i} className="flex gap-2 text-xs text-[#2c3149] items-start">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0 mt-1.5" />
+                          <div key={i} className="flex gap-2 text-xs text-zinc-300 items-start">
+                            <span className="w-1.5 h-1.5 bg-rose-500 shrink-0 mt-1.5" />
                             <span>{w}</span>
                           </div>
                         ))}
@@ -1219,9 +1423,9 @@ export default function Home() {
 
                     {/* Coaching tips */}
                     {agentOutput?.vernacular_feedback?.coaching_tips_hindi && (
-                      <div className="bg-[#f3f2ff]/60 rounded-xl p-3 border border-[#ecedff] mt-auto">
-                        <p className="text-[9px] font-bold text-[#4a4bd7] uppercase tracking-wider mb-1">Hindi Coaching Tip</p>
-                        <p className="text-[11px] text-[#2c3149] leading-relaxed">{agentOutput.vernacular_feedback.coaching_tips_hindi}</p>
+                      <div className="bg-black/60 rounded-none p-3 border border-zinc-900 mt-auto">
+                        <p className="text-[9px] font-bold text-[#FF6B00] uppercase tracking-widest mb-1">Hindi Coaching Tip</p>
+                        <p className="text-[11px] text-white leading-relaxed">{agentOutput.vernacular_feedback.coaching_tips_hindi}</p>
                       </div>
                     )}
                   </div>
@@ -1239,7 +1443,7 @@ export default function Home() {
                     }));
                     window.open('/report', '_blank');
                   }}
-                  className="flex-1 py-3 rounded-lg text-xs font-bold bg-[#5c5e6e] hover:bg-[#4f5160] text-white flex items-center justify-center gap-1.5 transition-colors border border-[#5c5e6e] shadow-sm"
+                  className="flex-1 py-3 rounded-none text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-1.5 transition-colors border border-zinc-800 shadow-sm"
                 >
                   Print Report
                 </button>
@@ -1251,7 +1455,7 @@ export default function Home() {
                     }));
                     window.open('/report', '_blank');
                   }}
-                  className="flex-1 py-3 rounded-lg text-xs font-bold bg-[#4a4bd7] hover:bg-[#3d3dcb] text-white flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                  className="flex-1 py-3 rounded-none text-xs font-black bg-white hover:bg-zinc-200 text-black flex items-center justify-center gap-1.5 transition-colors border border-white shadow-sm"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   View & Email PDF
@@ -1260,24 +1464,29 @@ export default function Home() {
 
             </div>
           ) : (
-            <div className="bg-white border border-[#ecedff] rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[260px] text-[#747995] shadow-[0_4px_16px_rgba(74,75,215,0.02)]">
-              <Award className="w-12 h-12 text-[#ecedff] mb-3" />
-              <h3 className="text-sm font-semibold text-[#2c3149] mb-1">No Scouting Profile Generated</h3>
-              <p className="text-xs text-[#595e78] max-w-xs">Upload a cricket video/image, and click "Freeze & Analyze" to run the dual-mode biomechanical scoring engine.</p>
+            <div className="bg-[#050508] border border-zinc-900 rounded-none p-8 text-center flex flex-col items-center justify-center min-h-[260px] text-zinc-500">
+              <Award className="w-12 h-12 text-zinc-700 mb-3" />
+              <h3 className="text-sm font-semibold text-white mb-1">No Scouting Profile Generated</h3>
+              <p className="text-xs text-zinc-450 max-w-xs">Upload a cricket video/image, and click "Freeze & Analyze" to run the dual-mode biomechanical scoring engine.</p>
             </div>
           )}
 
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-[#ecedff] bg-white py-6 px-6 text-center text-xs text-[#595e78] space-y-1">
-          <p>© 2026 PitchVision AI | Built with Next.js 14 edge engine and client-side computer vision.</p>
-          <p>A grassroots scouting deployment dedicated to Lucknow's cricket leagues.</p>
+        <footer className="border-t border-zinc-900/60 bg-black py-8 px-6 flex flex-col lg:flex-row items-center justify-between gap-6 text-xs text-zinc-500">
+          <div className="text-center lg:text-left space-y-2">
+            <p>© 2026 PlayVision AI | Built with Next.js 14 edge engine and client-side computer vision.</p>
+            <p className="text-[10px] text-zinc-600 font-mono uppercase tracking-wider flex flex-wrap gap-x-3 gap-y-1 justify-center lg:justify-start">
+              <span>TEAM LEADER: MOHD. TABISH KHAN</span>
+              <span className="text-zinc-800">•</span>
+              <span>TEAM MEMBER: RAJNEESH VERMA</span>
+            </p>
+          </div>
+          <span className="text-[10px] font-black tracking-widest text-zinc-500 uppercase bg-zinc-900/60 border border-zinc-800/40 px-2.5 py-1 rounded-none shrink-0">TEAM NEURAL NEX</span>
         </footer>
 
       </div>
-
-
 
     </div>
   );
