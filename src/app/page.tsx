@@ -136,6 +136,9 @@ export default function Home() {
   // Terminal Console Logs State
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [showShareToast, setShowShareToast] = useState(false);
+  const [directEmail, setDirectEmail] = useState("");
+  const [isSendingDirectEmail, setIsSendingDirectEmail] = useState(false);
+  const [directEmailStatus, setDirectEmailStatus] = useState<{ success: boolean; message: string; previewUrl?: string } | null>(null);
 
   const addLog = (message: string, agent: LogEntry["agent"], status: LogEntry["status"]) => {
     setLogs((prev) => [
@@ -574,6 +577,59 @@ export default function Home() {
     await delay(700);
     addLog("🤖 Evaluation Agent: Cross-referencing benchmarks...", "Evaluation", "processing");
     await delay(1000);
+  };
+
+  const handleSendDirectEmail = async () => {
+    if (!directEmail) return;
+    setIsSendingDirectEmail(true);
+    setDirectEmailStatus(null);
+    addLog(`📧 Dispatch Agent: Packaging PDF dossier & routing to ${directEmail}...`, "Dispatch", "processing");
+
+    try {
+      const response = await fetch("/api/send-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: directEmail,
+          playerName,
+          location,
+          discipline,
+          hand,
+          calculatedBiometrics,
+          engineAnalysis,
+          agentOutput,
+          numbersOnlyOutput,
+          capturedFrameUrl,
+          analysisTimestamp
+        })
+      });
+
+      const resData = await response.json();
+
+      if (response.ok && resData.success) {
+        setDirectEmailStatus({
+          success: true,
+          message: "Report PDF successfully delivered!",
+          previewUrl: resData.previewUrl
+        });
+        addLog(`📧 Dispatch Agent: PDF successfully delivered to ${directEmail}.`, "Dispatch", "success");
+      } else {
+        setDirectEmailStatus({
+          success: false,
+          message: resData.message || "Failed to send report. Please check SMTP settings."
+        });
+        addLog(`❌ Dispatch Agent: Delivery failed: ${resData.message}`, "Dispatch", "error");
+      }
+    } catch (err: any) {
+      console.error(err);
+      setDirectEmailStatus({
+        success: false,
+        message: "An unexpected error occurred while sending the email."
+      });
+      addLog(`❌ Dispatch Agent: Connection error: ${err.message}`, "Dispatch", "error");
+    } finally {
+      setIsSendingDirectEmail(false);
+    }
   };
 
   // Video/Image Dropzone file reader
@@ -1551,6 +1607,47 @@ export default function Home() {
                   <Share2 className="w-3.5 h-3.5" />
                   {showShareToast ? "Copied!" : "Share Link"}
                 </button>
+              </div>
+
+              {/* Direct Email dispatch box */}
+              <div className="mt-4 pt-3 border-t border-zinc-900 flex flex-col gap-2 text-left">
+                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider font-mono flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FF6B00]" />
+                  Dispatch scouting report PDF to Coach/Scout
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    placeholder="Enter email address (e.g. coach@academy.com)..."
+                    value={directEmail}
+                    onChange={(e) => setDirectEmail(e.target.value)}
+                    className="flex-1 bg-black border border-zinc-850 text-xs px-3 py-2.5 rounded-none outline-none focus:border-[#FF6B00] text-white transition-all font-mono"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSendingDirectEmail || !directEmail}
+                    onClick={handleSendDirectEmail}
+                    className="bg-[#FF6B00] hover:bg-[#e05e00] disabled:bg-zinc-900 disabled:text-zinc-600 text-white font-black text-xs px-4 py-2.5 rounded-none transition-all shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                  >
+                    {isSendingDirectEmail ? "Sending..." : "Send PDF"}
+                  </button>
+                </div>
+                {directEmailStatus && (
+                  <p className={`text-[10px] font-mono mt-1 ${directEmailStatus.success ? "text-emerald-400 font-bold" : "text-rose-450"}`}>
+                    {directEmailStatus.success ? "✅ " : "❌ "}
+                    {directEmailStatus.message}
+                    {directEmailStatus.previewUrl && (
+                      <a 
+                        href={directEmailStatus.previewUrl} 
+                        target="_blank" 
+                        rel="noreferrer" 
+                        className="underline ml-1.5 text-sky-400 font-bold hover:text-sky-300 transition-colors inline-block"
+                      >
+                        [Preview Email Link]
+                      </a>
+                    )}
+                  </p>
+                )}
               </div>
 
             </div>
