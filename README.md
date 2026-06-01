@@ -87,3 +87,5 @@ Our analytical models compile deviations based on the following targets:
 * **Batting:**
   * Leading Elbow Angle target: `65 - 100 degrees`
   * Front Knee Stride Flex target: `115 - 145 degrees`
+
+* **Latest Sync:** June 1, 2026
