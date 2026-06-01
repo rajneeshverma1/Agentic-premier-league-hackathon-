@@ -20,6 +20,10 @@ const ReportRequestSchema = z.object({
   analysisTimestamp: z.string().optional()
 });
 
+/**
+ * Handles incoming Scouting Report dispatch payloads.
+ * Multi-stage pipeline: Resend API -> custom SMTP -> Ethereal Sandbox fallbacks.
+ */
 export async function POST(req: Request) {
   try {
     const rawBody = await req.json();
