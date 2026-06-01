@@ -75,3 +75,15 @@ The application now includes an active **Direct Email Scouting Dossier** dispatc
 * **Interactive Panel:** Input any target email and dispatch the official PDF report directly.
 * **Three-Stage Delivery Pipeline:** Attempts premium delivery via Resend API, falls back to custom SMTP settings, and automatically triggers dynamic Ethereal Testing Sandboxes if unconfigured.
 * **Email Preview Generation:** Generates web mailbox links on demand for real-time visualization of HTML bodies and attached PDFs.
+
+---
+
+## 📐 Biomechanical Telemetry Standards
+Our analytical models compile deviations based on the following targets:
+* **Fast Bowling:**
+  * Elbow Flexion limit: `< 15 degrees` (ICC Legal Chucking Regulation)
+  * Front Knee Bracing angle target: `160 - 180 degrees`
+  * Torso Lateral Flexion target: `20 - 30 degrees`
+* **Batting:**
+  * Leading Elbow Angle target: `65 - 100 degrees`
+  * Front Knee Stride Flex target: `115 - 145 degrees`
