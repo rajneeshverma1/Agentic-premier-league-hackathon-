@@ -579,6 +579,11 @@ export default function Home() {
     await delay(1000);
   };
 
+  /**
+   * Packages player telemetry stats, video posture freeze-frames, AI analysis,
+   * and routes them to our backend PDF compiler and email dispatch pipeline.
+   * Fully supports multi-stage self-healing fallback transporters.
+   */
   const handleSendDirectEmail = async () => {
     if (!directEmail) return;
     setIsSendingDirectEmail(true);
