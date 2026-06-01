@@ -1,3 +1,4 @@
+import { ScoutingReportData } from "@/types/scout";
 import { BIOMECHANICAL_THRESHOLDS } from "@/app/constants/thresholds";
 "use client";
 
