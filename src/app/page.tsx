@@ -1320,7 +1320,7 @@ export default function Home() {
                         case "success": return { icon: "✓", cls: "text-emerald-400 bg-emerald-950/20 border border-emerald-900" };
                         case "warning": return { icon: "!", cls: "text-amber-400 bg-amber-950/20 border border-amber-900" };
                         case "error": return { icon: "✕", cls: "text-rose-400 bg-rose-950/20 border border-rose-900" };
-                        case "processing": return { icon: "◎", cls: "text-[#FF6B00] bg-[#050508] border border-zinc-850 animate-pulse" };
+                        case "processing": return { icon: "◎", cls: "text-[#FF6B00] bg-[#050508] border border-zinc-800 focus:border-[#FF6B00] shadow-[0_0_15px_rgba(255,107,0,0.05)] animate-pulse" };
                         default: return { icon: "·", cls: "text-zinc-500 bg-zinc-950" };
                       }
                     };
@@ -1634,7 +1634,7 @@ export default function Home() {
                     placeholder="Enter email address (e.g. coach@academy.com)..."
                     value={directEmail}
                     onChange={(e) => setDirectEmail(e.target.value)}
-                    className="flex-1 bg-black border border-zinc-850 text-xs px-3 py-2.5 rounded-none outline-none focus:border-[#FF6B00] text-white transition-all font-mono"
+                    className="flex-1 bg-black border border-zinc-800 focus:border-[#FF6B00] shadow-[0_0_15px_rgba(255,107,0,0.05)] text-xs px-3 py-2.5 rounded-none outline-none focus:border-[#FF6B00] text-white transition-all font-mono"
                   />
                   <button
                     type="button"
