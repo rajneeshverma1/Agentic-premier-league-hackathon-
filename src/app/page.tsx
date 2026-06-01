@@ -1,3 +1,4 @@
+import { BIOMECHANICAL_THRESHOLDS } from "@/app/constants/thresholds";
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
