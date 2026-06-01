@@ -67,3 +67,11 @@ Lucknow has an incredible amount of raw cricket talent, but the path from street
 *   **Camera Angle Sensitivity:** Math calculations are most accurate from direct side-on or front-on profiles; extreme diagonal angles may skew joint results.
 *   **Vernacular Agent:** Currently disabled in the simplified refactor to focus on technical biomechanical accuracy; local dialect coaching tips are planned for the next release.
 *   **Historical Tracking:** Currently, analysis is per-frame; a database for tracking a player's progress over time is yet to be implemented.
+
+---
+
+## 📧 Upgraded Direct Email PDF Dispatch System
+The application now includes an active **Direct Email Scouting Dossier** dispatch form integrated into the home dashboard:
+* **Interactive Panel:** Input any target email and dispatch the official PDF report directly.
+* **Three-Stage Delivery Pipeline:** Attempts premium delivery via Resend API, falls back to custom SMTP settings, and automatically triggers dynamic Ethereal Testing Sandboxes if unconfigured.
+* **Email Preview Generation:** Generates web mailbox links on demand for real-time visualization of HTML bodies and attached PDFs.
