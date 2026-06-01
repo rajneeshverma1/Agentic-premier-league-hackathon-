@@ -60,6 +60,10 @@ export default function ScoutingReportPage() {
     }
   };
 
+  /**
+   * Detects the #print hash indicator on load and automatically
+   * prompts the native print/save-to-PDF prompt.
+   */
   useEffect(() => {
     // Read the report data from session storage (passed from main dashboard)
     const storedData = sessionStorage.getItem("pitchVisionReportData");
@@ -72,6 +76,10 @@ export default function ScoutingReportPage() {
     }
   }, []);
 
+  /**
+   * Detects the #print hash indicator on load and automatically
+   * prompts the native print/save-to-PDF prompt.
+   */
   useEffect(() => {
     if (data && typeof window !== "undefined" && window.location.hash === "#print") {
       const t = setTimeout(() => {
