@@ -1,3 +1,4 @@
+import { BIOMECHANICAL_THRESHOLDS } from "../constants/thresholds";
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { ScoutingReportData } from './template';
 
