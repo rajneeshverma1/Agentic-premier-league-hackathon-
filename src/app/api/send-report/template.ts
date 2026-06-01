@@ -1,6 +1,7 @@
+import { ScoutingReportData } from "../../../types/scout";
 // 🏏 separate email template for PitchVision AI Scouting Dossiers
 
-export interface ScoutingReportData {
+/* export interface ScoutingReportData {
   playerName: string;
   location?: string;
   discipline?: string;
@@ -10,7 +11,7 @@ export interface ScoutingReportData {
   agentOutput?: Record<string, any>;
   numbersOnlyOutput?: Record<string, any>;
   analysisTimestamp?: string;
-}
+}*/
 
 export function generateScoutingReportHtml(data: ScoutingReportData): string {
   const finalGrade = data.agentOutput?.evaluation?.mechanical_grade || data.numbersOnlyOutput?.evaluation?.mechanical_grade || "C";
